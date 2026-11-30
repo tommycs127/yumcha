@@ -1,4 +1,4 @@
-Welcome to yumcha's documentation!
+Welcome to Yumcha's documentation!
 ==================================
 
 .. toctree::
