@@ -125,6 +125,7 @@ jobs:
           sphinx-apidoc --implicit-namespaces -o docs/source/ src/yumcha/
           sphinx-build -v -b html docs/source/ docs/build/html 2>&1 | tee sphinx-build.log
 
+          test -f docs/build/html/index.html
           touch docs/build/html/.nojekyll
 
       - name: Deploy to GitHub Pages
