@@ -220,7 +220,7 @@ Each row after the header contains a directive in column 1, followed by intermed
 ### Loading a Language
 
 ```python
-from yumcha.loader.tsv import load_language
+from yumcha.loaders.tsv import load_language
 
 my_language = load_language("my_language", directory="/path/to")
 
