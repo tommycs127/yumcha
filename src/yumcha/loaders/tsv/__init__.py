@@ -67,7 +67,7 @@ def load_language(
             validation.
     """
     if directory is None:
-        directory = resources.files("src.yumcha.data")
+        directory = resources.files("yumcha.data")
     elif isinstance(directory, str):
         directory = Path(directory)
 

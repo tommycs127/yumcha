@@ -13,12 +13,12 @@ from collections.abc import Callable, Iterator, Sequence
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
+from .domain.primitives.directives import SchemeDirective
 from .domain.primitives.negative_pattern_tuple import NegativePatternTuple
 from .domain.primitives.pattern_tuple import PatternTuple
 from .domain.primitives.relation_partition import (
     CompleteRelationPartition,
     RelationPartition,
-    SchemeDirective,
     is_complete_partition,
 )
 from .domain.primitives.representation import PhonologyRepresentation

@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     from ..primitives.representation import Representation, RepresentationConstructor
 
 
-def build_scheme(data: SchemeData) -> Scheme:
+def build_scheme(data: SchemeData) -> Scheme[SchemeRepresentation]:
     """Build a compiled `Scheme` specification from raw scheme data.
 
     Normalizes intermediate and scheme character domains to NFD, constructs and

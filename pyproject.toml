@@ -18,3 +18,6 @@ where = ["src"]
 
 [project.scripts]
 yumcha = "yumcha.cli:main"
+
+[tool.pyright]
+extraPaths = ["src"]

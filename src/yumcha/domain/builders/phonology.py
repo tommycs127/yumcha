@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from ..data_specs import PhonologyData
 
 
-def build_phonology(data: PhonologyData):
+def build_phonology(data: PhonologyData) -> Phonology[PhonologyRepresentation]:
     """Build a compiled `Phonology` specification from raw phonology data.
 
     Normalizes required and optional character domains to NFD, combines them
