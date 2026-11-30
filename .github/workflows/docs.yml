@@ -35,7 +35,7 @@ jobs:
           import builtins
           from unittest.mock import MagicMock
 
-          project = 'yumcha'
+          project = 'Yumcha'
           copyright = '2026, tommycs127'
           author = 'tommycs127'
 
@@ -103,7 +103,7 @@ jobs:
           EOF
 
           cat << 'EOF' > docs/source/index.rst
-          Welcome to yumcha's documentation!
+          Welcome to Yumcha's documentation!
           ==================================
 
           .. toctree::
