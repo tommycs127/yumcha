@@ -1,0 +1,340 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>yumcha.exporters.tsv package &mdash; yumcha  documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/sphinx_autodoc_typehints.css?v=057ac668" />
+      <link rel="stylesheet" type="text/css" href="_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/dark_mode_js/default_dark.js?v=fd565c74"></script>
+      <script src="_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            yumcha
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="modules.html">yumcha</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">yumcha</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">yumcha.exporters.tsv package</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/yumcha.exporters.tsv.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="yumcha-exporters-tsv-package">
+<h1>yumcha.exporters.tsv package<a class="headerlink" href="#yumcha-exporters-tsv-package" title="Link to this heading"></a></h1>
+<section id="submodules">
+<h2>Submodules<a class="headerlink" href="#submodules" title="Link to this heading"></a></h2>
+</section>
+<section id="module-yumcha.exporters.tsv.helpers">
+<span id="yumcha-exporters-tsv-helpers-module"></span><h2>yumcha.exporters.tsv.helpers module<a class="headerlink" href="#module-yumcha.exporters.tsv.helpers" title="Link to this heading"></a></h2>
+<p>Utility helper functions for string manipulation and combination joining.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="yumcha.exporters.tsv.helpers.join_combination">
+<span class="sig-prename descclassname"><span class="pre">yumcha.exporters.tsv.helpers.</span></span><span class="sig-name descname"><span class="pre">join_combination</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">combination</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/exporters/tsv/helpers.html#join_combination"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.exporters.tsv.helpers.join_combination" title="Link to this definition"></a></dt>
+<dd><p>Joins a sequence of string tokens into a single combined string.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>combination</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span>) – A sequence of string components to be concatenated.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The concatenated string result.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="yumcha.exporters.tsv.helpers.join_str">
+<span class="sig-prename descclassname"><span class="pre">yumcha.exporters.tsv.helpers.</span></span><span class="sig-name descname"><span class="pre">join_str</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iterable</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em><span class="sig-paren">)</span><a class="headerlink" href="#yumcha.exporters.tsv.helpers.join_str" title="Link to this definition"></a></dt>
+<dd><p>Concatenate any number of strings.</p>
+<p>The string whose method is called is inserted in between each given string.
+The result is returned as a new string.</p>
+<p>Example: ‘.’.join([‘ab’, ‘pq’, ‘rs’]) -&gt; ‘ab.pq.rs’</p>
+</dd></dl>
+
+</section>
+<section id="module-yumcha.exporters.tsv.multiprocessing">
+<span id="yumcha-exporters-tsv-multiprocessing-module"></span><h2>yumcha.exporters.tsv.multiprocessing module<a class="headerlink" href="#module-yumcha.exporters.tsv.multiprocessing" title="Link to this heading"></a></h2>
+<p>Parallel export of language phonology and scheme mappings to TSV files.</p>
+<p>Enumerates phonology and scheme domain combinations in bounded batches,
+converts representations in both directions across worker processes, and
+aggregates <cite>DataCell</cite> rows into a tab-separated output table. Each worker
+reloads the language and scheme from TSV specifications so dynamically
+generated representation classes and callables do not need to be pickled.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="yumcha.exporters.tsv.multiprocessing.cross_join_scheme">
+<span class="sig-prename descclassname"><span class="pre">yumcha.exporters.tsv.multiprocessing.</span></span><span class="sig-name descname"><span class="pre">cross_join_scheme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">language_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_directory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">phonology_file_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">schemes_folder_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">phonology_domains</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">phonology_total</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scheme</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">progress_bar</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show_desc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">batch_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2000</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/exporters/tsv/multiprocessing.html#cross_join_scheme"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.exporters.tsv.multiprocessing.cross_join_scheme" title="Link to this definition"></a></dt>
+<dd><p>Cross-join phonology and scheme combinations in worker processes.</p>
+<p>Runs a forward pass over <cite>product(*phonology_domains)</cite> to create a
+<cite>DataCell</cite> for every joined intermediate string, then runs a reverse pass
+over <cite>product(*scheme.domains)</cite> to attach reverse-converted scheme strings
+to matching intermediate <a href="#id1"><span class="problematic" id="id2">`</span></a>DataCell`s.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>language_id</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Identifier of the language loaded in each worker.</p></li>
+<li><p><strong>data_directory</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code> | <span class="highlight sphinx_autodoc_typehints-value"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></span></span>) – Optional directory containing language TSV files, or
+<cite>None</cite> to use package resources.</p></li>
+<li><p><strong>phonology_file_name</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Filename of the phonology TSV file.</p></li>
+<li><p><strong>schemes_folder_name</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Folder name containing scheme TSV files.</p></li>
+<li><p><strong>phonology_domains</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]]</span>) – Per-slot sequences of phonology domain symbols.</p></li>
+<li><p><strong>phonology_total</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></span>) – Total combination count for <cite>phonology_domains</cite>.</p></li>
+<li><p><strong>scheme</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="yumcha.domain.models.html#yumcha.domain.models.scheme.Scheme" title="yumcha.domain.models.scheme.Scheme"><code class="xref py py-class docutils literal notranslate"><span class="pre">Scheme</span></code></a>[<a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.representation.SchemeRepresentation" title="yumcha.domain.primitives.representation.SchemeRepresentation"><code class="xref py py-class docutils literal notranslate"><span class="pre">SchemeRepresentation</span></code></a>]</span>) – Target scheme providing <cite>id</cite> and <cite>domains</cite>.</p></li>
+<li><p><strong>progress_bar</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="yumcha.exporters.domain.wrappers.html#yumcha.exporters.domain.wrappers.progress_bar.ProgressBarWrapper" title="yumcha.exporters.domain.wrappers.progress_bar.ProgressBarWrapper"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProgressBarWrapper</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></span></span>) – Optional <cite>tqdm</cite>-style progress bar factory.</p></li>
+<li><p><strong>show_desc</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></span>) – Whether to show pass descriptions on batch progress bars.
+Defaults to <cite>False</cite>.</p></li>
+<li><p><strong>max_workers</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code> | <span class="highlight sphinx_autodoc_typehints-value"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></span></span>) – Maximum worker processes for <cite>ProcessPoolExecutor</cite>, or
+<cite>None</cite> for the executor default.</p></li>
+<li><p><strong>batch_size</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></span>) – Maximum combinations per worker batch. Must be at least
+<cite>1</cite>. Defaults to <cite>2_000</cite>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>, <a class="reference internal" href="yumcha.exporters.domain.primitives.html#yumcha.exporters.domain.primitives.datacell.DataCell" title="yumcha.exporters.domain.primitives.datacell.DataCell"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataCell</span></code></a>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Mapping from joined intermediate strings to populated <a href="#id3"><span class="problematic" id="id4">`</span></a>DataCell`s.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>ValueError</strong> – If <cite>batch_size</cite> is less than <cite>1</cite> or a <cite>DataCell</cite> rejects a
+    converted string.</p></li>
+<li><p><strong>RuntimeError</strong> – If an unexpected conversion error occurs in a worker.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="yumcha.exporters.tsv.multiprocessing.export_language">
+<span class="sig-prename descclassname"><span class="pre">yumcha.exporters.tsv.multiprocessing.</span></span><span class="sig-name descname"><span class="pre">export_language</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">language</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">progress_bar</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show_subprogress_bar</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show_subprogress_desc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">batch_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_directory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">phonology_file_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'phonology.tsv'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">schemes_folder_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'schemes'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/exporters/tsv/multiprocessing.html#export_language"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.exporters.tsv.multiprocessing.export_language" title="Link to this definition"></a></dt>
+<dd><p>Export <cite>language</cite> phonology and registered schemes to a UTF-8 TSV file.</p>
+<p>Processes each registered scheme in parallel batches via
+<cite>cross_join_scheme</cite>, collects formatted <cite>DataCell</cite> values per
+intermediate representation, and writes <cite>[language.name, *scheme_ids]</cite>
+followed by each intermediate row.</p>
+<p>Progress bar is useful for displaying progress during large exports,
+but note that it may slow down performance.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>language</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="yumcha.html#yumcha.language.Language" title="yumcha.language.Language"><code class="xref py py-class docutils literal notranslate"><span class="pre">Language</span></code></a>[<a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.representation.PhonologyRepresentation" title="yumcha.domain.primitives.representation.PhonologyRepresentation"><code class="xref py py-class docutils literal notranslate"><span class="pre">PhonologyRepresentation</span></code></a>]</span>) – Compiled <cite>Language</cite> providing the phonology and registered
+schemes.</p></li>
+<li><p><strong>output_path</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Destination file path for the output TSV table.</p></li>
+<li><p><strong>progress_bar</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="yumcha.exporters.domain.wrappers.html#yumcha.exporters.domain.wrappers.progress_bar.ProgressBarWrapper" title="yumcha.exporters.domain.wrappers.progress_bar.ProgressBarWrapper"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProgressBarWrapper</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></span></span>) – Optional <cite>tqdm</cite>-style progress bar factory.</p></li>
+<li><p><strong>show_subprogress_bar</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></span>) – Whether to pass <cite>progress_bar</cite> into
+<cite>cross_join_scheme</cite> for batch progress. Defaults to <cite>True</cite>.</p></li>
+<li><p><strong>show_subprogress_desc</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></span>) – Whether to show descriptions on batch progress
+bars. Defaults to <cite>True</cite>.</p></li>
+<li><p><strong>max_workers</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code> | <span class="highlight sphinx_autodoc_typehints-value"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></span></span>) – Maximum worker processes for <cite>ProcessPoolExecutor</cite>, or
+<cite>None</cite> for the executor default.</p></li>
+<li><p><strong>batch_size</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></span>) – Maximum combinations per worker batch. Must be at least
+<cite>1</cite>. Defaults to <cite>2_000</cite>.</p></li>
+<li><p><strong>data_directory</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code> | <span class="highlight sphinx_autodoc_typehints-value"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></span></span>) – Root directory containing language TSV files, or
+<cite>None</cite> to use package resources.</p></li>
+<li><p><strong>phonology_file_name</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Filename of the phonology TSV file. Defaults to
+<cite>“phonology.tsv”</cite>.</p></li>
+<li><p><strong>schemes_folder_name</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Folder name containing scheme TSV files. Defaults
+to <cite>“schemes”</cite>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>ValueError</strong> – If <cite>batch_size</cite> is less than <cite>1</cite> or a <cite>DataCell</cite> rejects a
+    converted string.</p></li>
+<li><p><strong>RuntimeError</strong> – If an unexpected conversion error occurs in a worker.</p></li>
+<li><p><strong>OSError</strong> – If <cite>output_path</cite> cannot be opened or written.</p></li>
+</ul>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><span class="highlight sphinx_autodoc_typehints-value"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></span></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-yumcha.exporters.tsv.protocols">
+<span id="yumcha-exporters-tsv-protocols-module"></span><h2>yumcha.exporters.tsv.protocols module<a class="headerlink" href="#module-yumcha.exporters.tsv.protocols" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="yumcha.exporters.tsv.protocols.ConvertFn">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">yumcha.exporters.tsv.protocols.</span></span><span class="sig-name descname"><span class="pre">ConvertFn</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/exporters/tsv/protocols.html#ConvertFn"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.exporters.tsv.protocols.ConvertFn" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Protocol</span></code></p>
+</dd></dl>
+
+</section>
+<section id="module-yumcha.exporters.tsv">
+<span id="module-contents"></span><h2>Module contents<a class="headerlink" href="#module-yumcha.exporters.tsv" title="Link to this heading"></a></h2>
+<p>Export language phonology and scheme mappings to Tab-Separated Values (TSV).</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="yumcha.exporters.tsv.cross_join_scheme">
+<span class="sig-prename descclassname"><span class="pre">yumcha.exporters.tsv.</span></span><span class="sig-name descname"><span class="pre">cross_join_scheme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">phonology_domains</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">phonology_total</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scheme</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">convert_to_intermediate</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">convert_to_scheme</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">progress_bar</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show_desc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/exporters/tsv.html#cross_join_scheme"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.exporters.tsv.cross_join_scheme" title="Link to this definition"></a></dt>
+<dd><p>Cross-join phonology domains with a scheme and populate <a href="#id5"><span class="problematic" id="id6">`</span></a>DataCell`s.</p>
+<p>Iterates over the Cartesian product of <cite>phonology_domains</cite> to build
+<cite>DataCell</cite> entries via <cite>convert_to_scheme</cite>, then iterates over
+<cite>scheme.domains</cite> to attach reverse mappings via <cite>convert_to_intermediate</cite>
+for matching intermediate keys. Expected <a href="#id7"><span class="problematic" id="id8">`</span></a>IntendedResolutionError`s are
+ignored or produce an empty cell.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>phonology_domains</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]]</span>) – Iterable of per-slot sequences forming the
+phonology domain product.</p></li>
+<li><p><strong>phonology_total</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></span>) – Total number of combinations in the
+<cite>phonology_domains</cite> product.</p></li>
+<li><p><strong>scheme</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="yumcha.domain.models.html#yumcha.domain.models.scheme.Scheme" title="yumcha.domain.models.scheme.Scheme"><code class="xref py py-class docutils literal notranslate"><span class="pre">Scheme</span></code></a>[<a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.representation.SchemeRepresentation" title="yumcha.domain.primitives.representation.SchemeRepresentation"><code class="xref py py-class docutils literal notranslate"><span class="pre">SchemeRepresentation</span></code></a>]</span>) – Target scheme specification providing <cite>id</cite> and <cite>domains</cite>.</p></li>
+<li><p><strong>convert_to_intermediate</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#yumcha.exporters.tsv.protocols.ConvertFn" title="yumcha.exporters.tsv.protocols.ConvertFn"><code class="xref py py-class docutils literal notranslate"><span class="pre">ConvertFn</span></code></a></span>) – Callable converting <cite>(scheme_str, scheme_id)</cite>
+to a <cite>Result</cite> holding an intermediate representation.</p></li>
+<li><p><strong>convert_to_scheme</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#yumcha.exporters.tsv.protocols.ConvertFn" title="yumcha.exporters.tsv.protocols.ConvertFn"><code class="xref py py-class docutils literal notranslate"><span class="pre">ConvertFn</span></code></a></span>) – Callable converting <cite>(intermediate_str, scheme_id)</cite>
+to a <cite>Result</cite> holding a scheme representation.</p></li>
+<li><p><strong>progress_bar</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="yumcha.exporters.domain.wrappers.html#yumcha.exporters.domain.wrappers.progress_bar.ProgressBarWrapper" title="yumcha.exporters.domain.wrappers.progress_bar.ProgressBarWrapper"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProgressBarWrapper</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></span></span>) – Optional <cite>tqdm</cite>-style progress bar factory for combination
+loops.</p></li>
+<li><p><strong>show_desc</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></span>) – Whether to display phase descriptions on combination
+progress bars. Defaults to <cite>False</cite>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>, <a class="reference internal" href="yumcha.exporters.domain.primitives.html#yumcha.exporters.domain.primitives.datacell.DataCell" title="yumcha.exporters.domain.primitives.datacell.DataCell"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataCell</span></code></a>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Mapping from joined intermediate strings to populated <cite>DataCell</cite>
+instances.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>RuntimeError</strong> – If an unexpected exception occurs while converting an
+    intermediate combination to the scheme.</p></li>
+<li><p><strong>ValueError</strong> – If adding a reverse-converted scheme string to a <cite>DataCell</cite>
+    raises <cite>ValueError</cite>.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="yumcha.exporters.tsv.export_language">
+<span class="sig-prename descclassname"><span class="pre">yumcha.exporters.tsv.</span></span><span class="sig-name descname"><span class="pre">export_language</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">language</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'utf-8'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">newline</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">progress_bar</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show_subprogress_bar</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show_subprogress_desc</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/exporters/tsv.html#export_language"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.exporters.tsv.export_language" title="Link to this definition"></a></dt>
+<dd><p>Export a language’s phonology combinations and registered schemes to TSV.</p>
+<p>Cross-joins <cite>language.phonology.total_domains</cite> against each registered
+scheme in <cite>language</cite>, collects formatted <cite>DataCell</cite> strings per intermediate
+form, and writes a tab-delimited table with header <cite>[language.name, *scheme_ids]</cite>.</p>
+<p>Progress bar is useful for displaying progress during large exports,
+but note that it slightly slow down performance.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>language</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="yumcha.html#yumcha.language.Language" title="yumcha.language.Language"><code class="xref py py-class docutils literal notranslate"><span class="pre">Language</span></code></a>[<a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.representation.PhonologyRepresentation" title="yumcha.domain.primitives.representation.PhonologyRepresentation"><code class="xref py py-class docutils literal notranslate"><span class="pre">PhonologyRepresentation</span></code></a>]</span>) – Language instance providing the phonology and registered
+schemes to export.</p></li>
+<li><p><strong>output_path</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Destination file path for the UTF-8 TSV output.</p></li>
+<li><p><strong>encoding</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Character encoding used when writing the file. Defaults to <cite>“utf-8”</cite>.</p></li>
+<li><p><strong>newline</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Newline mode passed when writing the file. Defaults to <cite>“”</cite>.</p></li>
+<li><p><strong>progress_bar</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="yumcha.exporters.domain.wrappers.html#yumcha.exporters.domain.wrappers.progress_bar.ProgressBarWrapper" title="yumcha.exporters.domain.wrappers.progress_bar.ProgressBarWrapper"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProgressBarWrapper</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></span></span>) – Optional <cite>tqdm</cite>-compatible progress bar factory for scheme and
+combination progress tracking.</p></li>
+<li><p><strong>show_subprogress_bar</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></span>) – Whether to pass <cite>progress_bar</cite> into
+<cite>cross_join_scheme</cite> for per-scheme combination progress. Defaults
+to <cite>True</cite>.</p></li>
+<li><p><strong>show_subprogress_desc</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></span>) – Whether to set descriptions on inner combination
+progress bars. Defaults to <cite>True</cite>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>RuntimeError</strong> – If an unexpected error occurs during intermediate-to-scheme
+    conversion in <cite>cross_join_scheme</cite>.</p></li>
+<li><p><strong>ValueError</strong> – If reverse conversion or cell collision validation fails in
+    <cite>cross_join_scheme</cite>.</p></li>
+</ul>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><span class="highlight sphinx_autodoc_typehints-value"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></span></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, tommycs127.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

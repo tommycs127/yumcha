@@ -1,0 +1,260 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>yumcha.cli.commands.tokenize &mdash; yumcha  documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/dark_mode_js/default_dark.js?v=fd565c74"></script>
+      <script src="../../../../_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            yumcha
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../modules.html">yumcha</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">yumcha</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">yumcha.cli.commands.tokenize</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for yumcha.cli.commands.tokenize</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""CLI `tokenize` subcommand for segmenting text into phonetic or scheme slots."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">...utils.format</span><span class="w"> </span><span class="kn">import</span> <span class="n">format_list</span><span class="p">,</span> <span class="n">tabulate</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..common</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_input_tokens</span><span class="p">,</span> <span class="n">load_cli_language</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Sequence</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Protocol</span>
+
+    <span class="kn">from</span><span class="w"> </span><span class="nn">...domain.primitives.representation</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+        <span class="n">PhonologyRepresentation</span><span class="p">,</span>
+        <span class="n">SchemeRepresentation</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..common</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonArgs</span>
+
+    <span class="k">class</span><span class="w"> </span><span class="nc">_TokenizeArgs</span><span class="p">(</span><span class="n">CommonArgs</span><span class="p">,</span> <span class="n">Protocol</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Protocol for parsed arguments passed to the `tokenize` command."""</span>
+
+        <span class="n">scheme_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+        <span class="n">input_separator</span><span class="p">:</span> <span class="nb">str</span>
+        <span class="n">text</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+
+
+<div class="viewcode-block" id="register">
+<a class="viewcode-back" href="../../../../yumcha.cli.commands.html#yumcha.cli.commands.tokenize.register">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">register</span><span class="p">(</span><span class="n">subparsers</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">_SubParsersAction</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Register the `tokenize` subcommand and its options on `subparsers`.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        subparsers: Subparser action container from the top-level CLI parser.</span>
+<span class="sd">    """</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">subparsers</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
+        <span class="s2">"tokenize"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"segment text into phonetic or scheme slots"</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Segment input text into phonetic or scheme slots."</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"-s"</span><span class="p">,</span>
+        <span class="s2">"--scheme"</span><span class="p">,</span>
+        <span class="n">dest</span><span class="o">=</span><span class="s2">"scheme_id"</span><span class="p">,</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"target Scheme ID (omit to tokenize as the intermediate representation)"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"--input-separator"</span><span class="p">,</span>
+        <span class="n">default</span><span class="o">=</span><span class="s2">" "</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"literal delimiter between input tokens (default: space)"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"text"</span><span class="p">,</span>
+        <span class="n">nargs</span><span class="o">=</span><span class="s2">"*"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"input text (reads from stdin if omitted)"</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">parser</span><span class="o">.</span><span class="n">set_defaults</span><span class="p">(</span><span class="n">handler</span><span class="o">=</span><span class="n">run</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_collect_rows</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">tokens</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="n">tokenize_fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span>
+        <span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">PhonologyRepresentation</span> <span class="o">|</span> <span class="n">SchemeRepresentation</span><span class="p">]</span>
+    <span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Collect `[token, *slots]` rows for every segmentation of each token.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        tokens: Non-empty sequence of input tokens to segment.</span>
+<span class="sd">        tokenize_fn: Callable accepting a single token string and yielding or</span>
+<span class="sd">            returning slot sequences for each valid segmentation.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        List of rows where each row starts with the original token followed by</span>
+<span class="sd">        its slot values.</span>
+<span class="sd">    """</span>
+    <span class="n">rows</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">append_row</span> <span class="o">=</span> <span class="n">rows</span><span class="o">.</span><span class="n">append</span>
+
+    <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">tokenized</span> <span class="ow">in</span> <span class="n">tokenize_fn</span><span class="p">(</span><span class="n">token</span><span class="p">):</span>
+            <span class="n">append_row</span><span class="p">([</span><span class="n">token</span><span class="p">,</span> <span class="o">*</span><span class="n">tokenized</span><span class="p">])</span>
+
+    <span class="k">return</span> <span class="n">rows</span>
+
+
+<div class="viewcode-block" id="run">
+<a class="viewcode-back" href="../../../../yumcha.cli.commands.html#yumcha.cli.commands.tokenize.run">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">args</span><span class="p">:</span> <span class="n">_TokenizeArgs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Execute the `tokenize` subcommand and print tab-separated segmentations.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        args: Parsed arguments matching `_TokenizeArgs`.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Exit status `0` on success, or `1` if input or language loading fails,</span>
+<span class="sd">        or if `args.scheme` is not registered on the loaded language.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">tokens</span> <span class="o">:=</span> <span class="n">get_input_tokens</span><span class="p">(</span>
+            <span class="n">args_text</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">text</span><span class="p">,</span>
+            <span class="n">action_name</span><span class="o">=</span><span class="s2">"tokenize"</span><span class="p">,</span>
+            <span class="n">separator</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">input_separator</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">1</span>
+
+    <span class="k">if</span> <span class="p">(</span><span class="n">scheme_id</span> <span class="o">:=</span> <span class="n">args</span><span class="o">.</span><span class="n">scheme_id</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">language</span> <span class="o">:=</span> <span class="n">load_cli_language</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="n">schemes_to_load</span><span class="o">=</span><span class="p">[]))</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mi">1</span>
+
+        <span class="n">headers</span> <span class="o">=</span> <span class="p">[</span><span class="n">language</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="o">*</span><span class="n">language</span><span class="o">.</span><span class="n">phonology</span><span class="o">.</span><span class="n">fields</span><span class="p">]</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="n">_collect_rows</span><span class="p">(</span>
+            <span class="n">tokens</span><span class="o">=</span><span class="n">tokens</span><span class="p">,</span>
+            <span class="n">tokenize_fn</span><span class="o">=</span><span class="n">language</span><span class="o">.</span><span class="n">tokenize_to_intermediate</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">empty_message</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="s2">"No result found for tokenizing intermediate strings "</span>
+            <span class="o">+</span> <span class="n">format_list</span><span class="p">(</span><span class="n">tokens</span><span class="p">,</span> <span class="n">conjunction</span><span class="o">=</span><span class="s2">"and"</span><span class="p">)</span>
+        <span class="p">)</span>
+
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">language</span> <span class="o">:=</span> <span class="n">load_cli_language</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="n">schemes_to_load</span><span class="o">=</span><span class="p">[</span><span class="n">scheme_id</span><span class="p">]))</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mi">1</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">tokenize_to_scheme</span><span class="p">(</span><span class="n">token</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">SchemeRepresentation</span><span class="p">]:</span>
+            <span class="k">return</span> <span class="n">language</span><span class="o">.</span><span class="n">tokenize_to_scheme</span><span class="p">(</span><span class="n">token</span><span class="p">,</span> <span class="n">scheme_id</span><span class="o">=</span><span class="n">scheme_id</span><span class="p">)</span>
+
+        <span class="n">target_scheme</span> <span class="o">=</span> <span class="n">language</span><span class="o">.</span><span class="n">get_scheme</span><span class="p">(</span><span class="n">scheme_id</span><span class="p">)</span>
+
+        <span class="n">headers</span> <span class="o">=</span> <span class="p">[</span><span class="n">target_scheme</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="o">*</span><span class="n">target_scheme</span><span class="o">.</span><span class="n">fields</span><span class="p">]</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="n">_collect_rows</span><span class="p">(</span>
+            <span class="n">tokens</span><span class="o">=</span><span class="n">tokens</span><span class="p">,</span>
+            <span class="n">tokenize_fn</span><span class="o">=</span><span class="n">tokenize_to_scheme</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">empty_message</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="s2">"No result found for tokenizing strings "</span>
+            <span class="o">+</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">format_list</span><span class="p">(</span><span class="n">tokens</span><span class="p">,</span><span class="w"> </span><span class="n">conjunction</span><span class="o">=</span><span class="s1">'and'</span><span class="p">)</span><span class="si">}</span><span class="s2"> for scheme </span><span class="si">{</span><span class="n">scheme_id</span><span class="si">!r}</span><span class="s2">"</span>
+        <span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">empty_message</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+        <span class="k">return</span> <span class="mi">1</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="n">tabulate</span><span class="p">(</span><span class="n">headers</span><span class="p">,</span> <span class="n">rows</span><span class="p">))</span>
+    <span class="k">return</span> <span class="mi">0</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, tommycs127.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

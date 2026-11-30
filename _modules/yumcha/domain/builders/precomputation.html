@@ -1,0 +1,438 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>yumcha.domain.builders.precomputation &mdash; yumcha  documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/dark_mode_js/default_dark.js?v=fd565c74"></script>
+      <script src="../../../../_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            yumcha
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../modules.html">yumcha</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">yumcha</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">yumcha.domain.builders.precomputation</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for yumcha.domain.builders.precomputation</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Precompute implicit negative pattern sequences from relation collisions.</span>
+
+<span class="sd">Identifies candidate target pattern combinations that collide across relations</span>
+<span class="sd">while still satisfying a relation's source pattern constraints, producing</span>
+<span class="sd">`NegativePatternTuple` suggestions for pruning or user feedback.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">....exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">EmptyPartitionError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">....utils.bit</span><span class="w"> </span><span class="kn">import</span> <span class="n">iterate_bits</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">...primitives.directives</span><span class="w"> </span><span class="kn">import</span> <span class="n">SchemeDirective</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">...primitives.negative_pattern_tuple</span><span class="w"> </span><span class="kn">import</span> <span class="n">NegativePatternTuple</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">...primitives.relation_partition</span><span class="w"> </span><span class="kn">import</span> <span class="n">RelationPartition</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">....core.relation_indexer</span><span class="w"> </span><span class="kn">import</span> <span class="n">RelationIndexer</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">...primitives.pattern</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pattern</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">...primitives.pattern_tuple</span><span class="w"> </span><span class="kn">import</span> <span class="n">PatternTuple</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">...primitives.relation</span><span class="w"> </span><span class="kn">import</span> <span class="n">Relation</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">...primitives.relations</span><span class="w"> </span><span class="kn">import</span> <span class="n">Relations</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.protocols</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+        <span class="n">ExtractByMaskFn</span><span class="p">,</span>
+        <span class="n">GetPatternTupleFn</span><span class="p">,</span>
+        <span class="n">GetReducedPatternTupleFn</span><span class="p">,</span>
+        <span class="n">QueryMaskFn</span><span class="p">,</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_collision_map</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">relations</span><span class="p">:</span> <span class="n">Relations</span><span class="p">,</span>
+    <span class="n">skip_directive</span><span class="p">:</span> <span class="n">SchemeDirective</span><span class="p">,</span>
+    <span class="n">get_source_pattern_tuple_fn</span><span class="p">:</span> <span class="n">GetPatternTupleFn</span><span class="p">,</span>
+    <span class="n">get_target_pattern_tuple_fn</span><span class="p">:</span> <span class="n">GetPatternTupleFn</span><span class="p">,</span>
+    <span class="n">query_source_mask_fn</span><span class="p">:</span> <span class="n">QueryMaskFn</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Relation</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">PatternTuple</span><span class="p">]]]:</span>
+<span class="w">    </span><span class="sd">"""Find target pattern collisions among relations sharing source candidates.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        relations: Ordered collection of relations to inspect.</span>
+<span class="sd">        skip_directive: Relation directive to exclude from analysis.</span>
+<span class="sd">        get_source_pattern_tuple_fn: Extracts the source `PatternTuple` from a</span>
+<span class="sd">            relation.</span>
+<span class="sd">        get_target_pattern_tuple_fn: Extracts the target `PatternTuple` from a</span>
+<span class="sd">            relation.</span>
+<span class="sd">        query_source_mask_fn: Returns a bitmask of candidate relations matching a</span>
+<span class="sd">            source `PatternTuple`.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Mapping from each non-skipped relation (with source weight greater than</span>
+<span class="sd">        or equal to 2) to a mapping of target bitmask to colliding target</span>
+<span class="sd">        `PatternTuple`s that differ on at least one overlapping slot.</span>
+<span class="sd">    """</span>
+    <span class="n">collision_map</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Relation</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">PatternTuple</span><span class="p">]]]</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="n">sub_mask</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">relations</span><span class="p">))</span> <span class="o">-</span> <span class="mi">1</span>
+
+    <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">relation</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">relations</span><span class="p">):</span>
+        <span class="n">sub_mask</span> <span class="o">^=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">idx</span>
+
+        <span class="k">if</span> <span class="n">relation</span><span class="o">.</span><span class="n">directive</span> <span class="ow">is</span> <span class="n">skip_directive</span><span class="p">:</span>
+            <span class="k">continue</span>
+
+        <span class="n">source_pattern_tuple</span> <span class="o">=</span> <span class="n">get_source_pattern_tuple_fn</span><span class="p">(</span><span class="n">relation</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">source_pattern_tuple</span><span class="o">.</span><span class="n">weight</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">continue</span>
+
+        <span class="n">target_pattern_tuple</span> <span class="o">=</span> <span class="n">get_target_pattern_tuple_fn</span><span class="p">(</span><span class="n">relation</span><span class="p">)</span>
+        <span class="n">target_pattern_tuple_mask</span> <span class="o">=</span> <span class="n">target_pattern_tuple</span><span class="o">.</span><span class="n">mask</span>
+
+        <span class="n">components</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">PatternTuple</span><span class="p">]]</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+        <span class="n">mask</span> <span class="o">=</span> <span class="n">query_source_mask_fn</span><span class="p">(</span><span class="n">source_pattern_tuple</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">sub_idx</span> <span class="ow">in</span> <span class="n">iterate_bits</span><span class="p">(</span><span class="n">mask</span> <span class="o">&amp;</span> <span class="n">sub_mask</span><span class="p">):</span>
+            <span class="n">sub_relation</span> <span class="o">=</span> <span class="n">relations</span><span class="p">[</span><span class="n">sub_idx</span><span class="p">]</span>
+
+            <span class="n">sub_target_pattern_tuple</span> <span class="o">=</span> <span class="n">get_target_pattern_tuple_fn</span><span class="p">(</span><span class="n">sub_relation</span><span class="p">)</span>
+            <span class="n">sub_target_pattern_tuple_mask</span> <span class="o">=</span> <span class="n">sub_target_pattern_tuple</span><span class="o">.</span><span class="n">mask</span>
+
+            <span class="k">if</span> <span class="n">sub_target_pattern_tuple_mask</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">target_pattern_tuple_mask</span><span class="p">:</span>
+                <span class="k">continue</span>
+
+            <span class="n">collided_target_mask</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">target_pattern_tuple_mask</span> <span class="o">&amp;</span> <span class="n">sub_target_pattern_tuple_mask</span>
+            <span class="p">)</span>
+
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">collided_target_mask</span><span class="p">:</span>
+                <span class="k">continue</span>
+
+            <span class="k">if</span> <span class="nb">all</span><span class="p">(</span>
+                <span class="n">target_pattern_tuple</span><span class="p">[</span><span class="n">slot</span><span class="p">]</span> <span class="o">==</span> <span class="n">sub_target_pattern_tuple</span><span class="p">[</span><span class="n">slot</span><span class="p">]</span>
+                <span class="k">for</span> <span class="n">slot</span> <span class="ow">in</span> <span class="n">iterate_bits</span><span class="p">(</span><span class="n">collided_target_mask</span><span class="p">)</span>
+            <span class="p">):</span>
+                <span class="k">continue</span>
+
+            <span class="n">components</span><span class="p">[</span><span class="n">sub_target_pattern_tuple_mask</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">sub_target_pattern_tuple</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">components</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">continue</span>
+
+        <span class="n">collision_map</span><span class="p">[</span><span class="n">relation</span><span class="p">]</span> <span class="o">=</span> <span class="n">components</span>
+
+    <span class="k">return</span> <span class="n">collision_map</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_find_implicit_negative_sequences</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">collision_map</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Relation</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">PatternTuple</span><span class="p">]]],</span>
+    <span class="n">get_source_pattern_tuple_fn</span><span class="p">:</span> <span class="n">GetPatternTupleFn</span><span class="p">,</span>
+    <span class="n">get_target_pattern_tuple_fn</span><span class="p">:</span> <span class="n">GetPatternTupleFn</span><span class="p">,</span>
+    <span class="n">pattern_map</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="n">Pattern</span><span class="p">,</span> <span class="nb">set</span><span class="p">[</span><span class="n">PatternTuple</span><span class="p">]]],</span>
+    <span class="n">query_target_mask_fn</span><span class="p">:</span> <span class="n">QueryMaskFn</span><span class="p">,</span>
+    <span class="n">extract_by_mask</span><span class="p">:</span> <span class="n">ExtractByMaskFn</span><span class="p">,</span>
+    <span class="n">get_reduced_source_pattern_tuple_fn</span><span class="p">:</span> <span class="n">GetReducedPatternTupleFn</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">NegativePatternTuple</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Turn target collisions into deduplicated implicit negative sequences.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        collision_map: Colliding target pattern tuples grouped by relation and</span>
+<span class="sd">            target bitmask.</span>
+<span class="sd">        get_source_pattern_tuple_fn: Extracts the source `PatternTuple` from a</span>
+<span class="sd">            relation.</span>
+<span class="sd">        get_target_pattern_tuple_fn: Extracts the target `PatternTuple` from a</span>
+<span class="sd">            relation.</span>
+<span class="sd">        pattern_map: Per-slot mapping from pattern to candidate target</span>
+<span class="sd">            `PatternTuple`s, used to skip slots with ambiguous fan-out.</span>
+<span class="sd">        query_target_mask_fn: Computes a target index bitmask for a combined</span>
+<span class="sd">            candidate tuple.</span>
+<span class="sd">        extract_by_mask: Extracts raw partition data for a target bitmask.</span>
+<span class="sd">        get_reduced_source_pattern_tuple_fn: Extracts the reduced source</span>
+<span class="sd">            `PatternTuple` from a constructed `RelationPartition`.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Deduplicated tuple of `NegativePatternTuple` instances (preserving</span>
+<span class="sd">        first-seen order) whose partitions still satisfy the relation's source</span>
+<span class="sd">        pattern tuple.</span>
+<span class="sd">    """</span>
+    <span class="n">implicit_invalid_pattern_tuples</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">NegativePatternTuple</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">append_implicit_invalid_pattern_tuple</span> <span class="o">=</span> <span class="n">implicit_invalid_pattern_tuples</span><span class="o">.</span><span class="n">append</span>
+
+    <span class="k">for</span> <span class="n">relation</span><span class="p">,</span> <span class="n">sub_collision_map</span> <span class="ow">in</span> <span class="n">collision_map</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">satisfies</span> <span class="o">=</span> <span class="n">get_source_pattern_tuple_fn</span><span class="p">(</span><span class="n">relation</span><span class="p">)</span><span class="o">.</span><span class="n">satisfies</span>
+
+        <span class="n">target_pattern_tuple</span> <span class="o">=</span> <span class="n">get_target_pattern_tuple_fn</span><span class="p">(</span><span class="n">relation</span><span class="p">)</span>
+        <span class="n">target_pattern_tuple_filter</span> <span class="o">=</span> <span class="n">target_pattern_tuple</span><span class="o">.</span><span class="n">filter</span>
+
+        <span class="k">for</span> <span class="n">mask</span><span class="p">,</span> <span class="n">collided_pattern_tuples</span> <span class="ow">in</span> <span class="n">sub_collision_map</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">innocent_slots</span> <span class="o">=</span> <span class="n">target_pattern_tuple_filter</span><span class="p">(</span><span class="o">~</span><span class="n">mask</span><span class="p">)</span>
+
+            <span class="c1"># Skip negation if any innocent source pattern maps to multiple target patterns,</span>
+            <span class="c1"># otherwise it will prematurely prune the search branch.</span>
+            <span class="k">if</span> <span class="nb">any</span><span class="p">(</span>
+                <span class="n">pattern</span> <span class="ow">is</span> <span class="ow">not</span> <span class="o">...</span>
+                <span class="ow">and</span> <span class="n">pattern</span> <span class="o">!=</span> <span class="s2">""</span>
+                <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">pattern_map</span><span class="p">[</span><span class="n">slot</span><span class="p">][</span><span class="n">pattern</span><span class="p">])</span> <span class="o">&gt;</span> <span class="mi">1</span>
+                <span class="k">for</span> <span class="n">slot</span><span class="p">,</span> <span class="n">pattern</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">innocent_slots</span><span class="p">)</span>
+            <span class="p">):</span>
+                <span class="k">continue</span>
+
+            <span class="n">union</span> <span class="o">=</span> <span class="n">innocent_slots</span><span class="o">.</span><span class="n">union</span>
+
+            <span class="k">for</span> <span class="n">collided_pattern_tuple</span> <span class="ow">in</span> <span class="n">collided_pattern_tuples</span><span class="p">:</span>
+                <span class="n">candidate</span> <span class="o">=</span> <span class="n">union</span><span class="p">(</span><span class="n">collided_pattern_tuple</span><span class="p">)</span>
+                <span class="n">implicit_invalid_pattern_tuple_mask</span> <span class="o">=</span> <span class="n">query_target_mask_fn</span><span class="p">(</span>
+                    <span class="n">candidate</span><span class="p">,</span>
+                    <span class="n">ignore_ellipsis</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                <span class="p">)</span>
+
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">partition</span> <span class="o">=</span> <span class="n">RelationPartition</span><span class="p">(</span>
+                        <span class="n">extract_by_mask</span><span class="p">(</span><span class="n">implicit_invalid_pattern_tuple_mask</span><span class="p">)</span>
+                    <span class="p">)</span>
+                <span class="k">except</span> <span class="n">EmptyPartitionError</span><span class="p">:</span>
+                    <span class="k">continue</span>
+
+                <span class="k">if</span> <span class="n">satisfies</span><span class="p">(</span><span class="n">get_reduced_source_pattern_tuple_fn</span><span class="p">(</span><span class="n">partition</span><span class="p">)):</span>
+                    <span class="n">negative_pattern_tuple</span> <span class="o">=</span> <span class="n">NegativePatternTuple</span><span class="p">(</span>
+                        <span class="n">candidate</span><span class="p">,</span>
+                        <span class="n">suggestion</span><span class="o">=</span><span class="n">target_pattern_tuple</span><span class="p">,</span>
+                    <span class="p">)</span>
+                    <span class="n">append_implicit_invalid_pattern_tuple</span><span class="p">(</span><span class="n">negative_pattern_tuple</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">implicit_invalid_pattern_tuples</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_implicit_negative_sequences</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">relations</span><span class="p">:</span> <span class="n">Relations</span><span class="p">,</span>
+    <span class="n">skip_directive</span><span class="p">:</span> <span class="n">SchemeDirective</span><span class="p">,</span>
+    <span class="n">get_source_pattern_tuple_fn</span><span class="p">:</span> <span class="n">GetPatternTupleFn</span><span class="p">,</span>
+    <span class="n">get_target_pattern_tuple_fn</span><span class="p">:</span> <span class="n">GetPatternTupleFn</span><span class="p">,</span>
+    <span class="n">pattern_map</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="n">Pattern</span><span class="p">,</span> <span class="nb">set</span><span class="p">[</span><span class="n">PatternTuple</span><span class="p">]]],</span>
+    <span class="n">query_source_mask_fn</span><span class="p">:</span> <span class="n">QueryMaskFn</span><span class="p">,</span>
+    <span class="n">query_target_mask_fn</span><span class="p">:</span> <span class="n">QueryMaskFn</span><span class="p">,</span>
+    <span class="n">get_reduced_source_pattern_tuple_fn</span><span class="p">:</span> <span class="n">GetReducedPatternTupleFn</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">NegativePatternTuple</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Compute implicit negative sequences for a directional source/target pair.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        relations: Ordered collection of relations to analyze.</span>
+<span class="sd">        skip_directive: Relation directive to skip when scanning relations.</span>
+<span class="sd">        get_source_pattern_tuple_fn: Extracts the source `PatternTuple` from a</span>
+<span class="sd">            relation.</span>
+<span class="sd">        get_target_pattern_tuple_fn: Extracts the target `PatternTuple` from a</span>
+<span class="sd">            relation.</span>
+<span class="sd">        pattern_map: Per-slot pattern-to-tuple lookup used to guard against</span>
+<span class="sd">            over-pruning ambiguous slots.</span>
+<span class="sd">        query_source_mask_fn: Queries candidate relation bitmasks from a source</span>
+<span class="sd">            `PatternTuple`.</span>
+<span class="sd">        query_target_mask_fn: Queries target index bitmasks from a candidate</span>
+<span class="sd">            target `PatternTuple`.</span>
+<span class="sd">        get_reduced_source_pattern_tuple_fn: Extracts the reduced source</span>
+<span class="sd">            `PatternTuple` from a `RelationPartition`.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Deduplicated tuple of `NegativePatternTuple` suggestions for the</span>
+<span class="sd">        configured direction.</span>
+<span class="sd">    """</span>
+    <span class="n">collision_map</span> <span class="o">=</span> <span class="n">_get_collision_map</span><span class="p">(</span>
+        <span class="n">relations</span><span class="o">=</span><span class="n">relations</span><span class="p">,</span>
+        <span class="n">skip_directive</span><span class="o">=</span><span class="n">skip_directive</span><span class="p">,</span>
+        <span class="n">get_source_pattern_tuple_fn</span><span class="o">=</span><span class="n">get_source_pattern_tuple_fn</span><span class="p">,</span>
+        <span class="n">get_target_pattern_tuple_fn</span><span class="o">=</span><span class="n">get_target_pattern_tuple_fn</span><span class="p">,</span>
+        <span class="n">query_source_mask_fn</span><span class="o">=</span><span class="n">query_source_mask_fn</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">_find_implicit_negative_sequences</span><span class="p">(</span>
+        <span class="n">collision_map</span><span class="o">=</span><span class="n">collision_map</span><span class="p">,</span>
+        <span class="n">get_source_pattern_tuple_fn</span><span class="o">=</span><span class="n">get_source_pattern_tuple_fn</span><span class="p">,</span>
+        <span class="n">get_target_pattern_tuple_fn</span><span class="o">=</span><span class="n">get_target_pattern_tuple_fn</span><span class="p">,</span>
+        <span class="n">pattern_map</span><span class="o">=</span><span class="n">pattern_map</span><span class="p">,</span>
+        <span class="n">query_target_mask_fn</span><span class="o">=</span><span class="n">query_target_mask_fn</span><span class="p">,</span>
+        <span class="n">extract_by_mask</span><span class="o">=</span><span class="n">relations</span><span class="o">.</span><span class="n">extract_by_mask</span><span class="p">,</span>
+        <span class="n">get_reduced_source_pattern_tuple_fn</span><span class="o">=</span><span class="n">get_reduced_source_pattern_tuple_fn</span><span class="p">,</span>
+    <span class="p">)</span>
+
+
+<div class="viewcode-block" id="get_implicit_negative_forward_sequences">
+<a class="viewcode-back" href="../../../../yumcha.domain.builders.precomputation.html#yumcha.domain.builders.precomputation.get_implicit_negative_forward_sequences">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_implicit_negative_forward_sequences</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">relations</span><span class="p">:</span> <span class="n">Relations</span><span class="p">,</span>
+    <span class="n">relation_indexer</span><span class="p">:</span> <span class="n">RelationIndexer</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">NegativePatternTuple</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Get implicit negative sequences in the forward direction.</span>
+
+<span class="sd">    Treats `scheme_pattern_tuple` as the source and</span>
+<span class="sd">    `intermediate_pattern_tuple` as the target, skipping relations with</span>
+<span class="sd">    `SchemeDirective.FORWARD`.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        relations: Ordered collection of relations to analyze.</span>
+<span class="sd">        relation_indexer: Indexer providing intermediate pattern lookups and</span>
+<span class="sd">            scheme/intermediate mask queries.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Deduplicated tuple of forward `NegativePatternTuple` suggestions.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_source_pattern_tuple_fn</span><span class="p">(</span><span class="n">relation</span><span class="p">:</span> <span class="n">Relation</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PatternTuple</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">relation</span><span class="o">.</span><span class="n">scheme_pattern_tuple</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_target_pattern_tuple_fn</span><span class="p">(</span><span class="n">relation</span><span class="p">:</span> <span class="n">Relation</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PatternTuple</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">relation</span><span class="o">.</span><span class="n">intermediate_pattern_tuple</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_reduced_source_pattern_tuple_fn</span><span class="p">(</span>
+        <span class="n">partition</span><span class="p">:</span> <span class="n">RelationPartition</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PatternTuple</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">partition</span><span class="o">.</span><span class="n">reduced_scheme_pattern_tuple</span>
+
+    <span class="k">return</span> <span class="n">_get_implicit_negative_sequences</span><span class="p">(</span>
+        <span class="n">relations</span><span class="o">=</span><span class="n">relations</span><span class="p">,</span>
+        <span class="n">skip_directive</span><span class="o">=</span><span class="n">SchemeDirective</span><span class="o">.</span><span class="n">FORWARD</span><span class="p">,</span>
+        <span class="n">get_source_pattern_tuple_fn</span><span class="o">=</span><span class="n">get_source_pattern_tuple_fn</span><span class="p">,</span>
+        <span class="n">get_target_pattern_tuple_fn</span><span class="o">=</span><span class="n">get_target_pattern_tuple_fn</span><span class="p">,</span>
+        <span class="n">pattern_map</span><span class="o">=</span><span class="n">relation_indexer</span><span class="o">.</span><span class="n">_intermediate_pattern_map</span><span class="p">,</span>
+        <span class="n">query_source_mask_fn</span><span class="o">=</span><span class="n">relation_indexer</span><span class="o">.</span><span class="n">query_scheme_mask</span><span class="p">,</span>
+        <span class="n">query_target_mask_fn</span><span class="o">=</span><span class="n">relation_indexer</span><span class="o">.</span><span class="n">query_intermediate_mask</span><span class="p">,</span>
+        <span class="n">get_reduced_source_pattern_tuple_fn</span><span class="o">=</span><span class="n">get_reduced_source_pattern_tuple_fn</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="get_implicit_negative_reverse_sequences">
+<a class="viewcode-back" href="../../../../yumcha.domain.builders.precomputation.html#yumcha.domain.builders.precomputation.get_implicit_negative_reverse_sequences">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_implicit_negative_reverse_sequences</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">relations</span><span class="p">:</span> <span class="n">Relations</span><span class="p">,</span>
+    <span class="n">relation_indexer</span><span class="p">:</span> <span class="n">RelationIndexer</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">NegativePatternTuple</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Get implicit negative sequences in the reverse direction.</span>
+
+<span class="sd">    Treats `intermediate_pattern_tuple` as the source and</span>
+<span class="sd">    `scheme_pattern_tuple` as the target, skipping relations with</span>
+<span class="sd">    `SchemeDirective.REVERSE`.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        relations: Ordered collection of relations to analyze.</span>
+<span class="sd">        relation_indexer: Indexer providing scheme pattern lookups and</span>
+<span class="sd">            intermediate/scheme mask queries.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Deduplicated tuple of reverse `NegativePatternTuple` suggestions.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_source_pattern_tuple_fn</span><span class="p">(</span><span class="n">relation</span><span class="p">:</span> <span class="n">Relation</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PatternTuple</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">relation</span><span class="o">.</span><span class="n">intermediate_pattern_tuple</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_target_pattern_tuple_fn</span><span class="p">(</span><span class="n">relation</span><span class="p">:</span> <span class="n">Relation</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PatternTuple</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">relation</span><span class="o">.</span><span class="n">scheme_pattern_tuple</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_reduced_source_pattern_tuple_fn</span><span class="p">(</span>
+        <span class="n">partition</span><span class="p">:</span> <span class="n">RelationPartition</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PatternTuple</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">partition</span><span class="o">.</span><span class="n">reduced_intermediate_pattern_tuple</span>
+
+    <span class="k">return</span> <span class="n">_get_implicit_negative_sequences</span><span class="p">(</span>
+        <span class="n">relations</span><span class="o">=</span><span class="n">relations</span><span class="p">,</span>
+        <span class="n">skip_directive</span><span class="o">=</span><span class="n">SchemeDirective</span><span class="o">.</span><span class="n">REVERSE</span><span class="p">,</span>
+        <span class="n">get_source_pattern_tuple_fn</span><span class="o">=</span><span class="n">get_source_pattern_tuple_fn</span><span class="p">,</span>
+        <span class="n">get_target_pattern_tuple_fn</span><span class="o">=</span><span class="n">get_target_pattern_tuple_fn</span><span class="p">,</span>
+        <span class="n">pattern_map</span><span class="o">=</span><span class="n">relation_indexer</span><span class="o">.</span><span class="n">_scheme_pattern_map</span><span class="p">,</span>
+        <span class="n">query_source_mask_fn</span><span class="o">=</span><span class="n">relation_indexer</span><span class="o">.</span><span class="n">query_intermediate_mask</span><span class="p">,</span>
+        <span class="n">query_target_mask_fn</span><span class="o">=</span><span class="n">relation_indexer</span><span class="o">.</span><span class="n">query_scheme_mask</span><span class="p">,</span>
+        <span class="n">get_reduced_source_pattern_tuple_fn</span><span class="o">=</span><span class="n">get_reduced_source_pattern_tuple_fn</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, tommycs127.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

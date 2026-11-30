@@ -1,0 +1,10 @@
+yumcha.core.pattern\_tuple\_indexer package
+===========================================
+
+Module contents
+---------------
+
+.. automodule:: yumcha.core.pattern_tuple_indexer
+   :members:
+   :show-inheritance:
+   :undoc-members:

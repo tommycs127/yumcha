@@ -1,0 +1,450 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>yumcha.domain.data_specs package &mdash; yumcha  documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/sphinx_autodoc_typehints.css?v=057ac668" />
+      <link rel="stylesheet" type="text/css" href="_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/dark_mode_js/default_dark.js?v=fd565c74"></script>
+      <script src="_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            yumcha
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="modules.html">yumcha</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">yumcha</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">yumcha.domain.data_specs package</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/yumcha.domain.data_specs.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="yumcha-domain-data-specs-package">
+<h1>yumcha.domain.data_specs package<a class="headerlink" href="#yumcha-domain-data-specs-package" title="Link to this heading"></a></h1>
+<section id="submodules">
+<h2>Submodules<a class="headerlink" href="#submodules" title="Link to this heading"></a></h2>
+</section>
+<section id="module-yumcha.domain.data_specs.phonology">
+<span id="yumcha-domain-data-specs-phonology-module"></span><h2>yumcha.domain.data_specs.phonology module<a class="headerlink" href="#module-yumcha.domain.data_specs.phonology" title="Link to this heading"></a></h2>
+<p>Data specification containers for phonological definitions.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="yumcha.domain.data_specs.phonology.PhonologyData">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">yumcha.domain.data_specs.phonology.</span></span><span class="sig-name descname"><span class="pre">PhonologyData</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fields</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">required_domains</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optional_domains</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">negative_pattern_tuples</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/domain/data_specs/phonology.html#PhonologyData"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.domain.data_specs.phonology.PhonologyData" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Validated container holding parsed phonology specification data.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="yumcha.domain.data_specs.phonology.PhonologyData.id">
+<span class="sig-name descname"><span class="pre">id</span></span><a class="headerlink" href="#yumcha.domain.data_specs.phonology.PhonologyData.id" title="Link to this definition"></a></dt>
+<dd><p>Identifier of the phonology system.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="yumcha.domain.data_specs.phonology.PhonologyData.fields">
+<span class="sig-name descname"><span class="pre">fields</span></span><a class="headerlink" href="#yumcha.domain.data_specs.phonology.PhonologyData.fields" title="Link to this definition"></a></dt>
+<dd><p>Sequence of slot field names defining the feature structure.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="yumcha.domain.data_specs.phonology.PhonologyData.required_domains">
+<span class="sig-name descname"><span class="pre">required_domains</span></span><a class="headerlink" href="#yumcha.domain.data_specs.phonology.PhonologyData.required_domains" title="Link to this definition"></a></dt>
+<dd><p>Per-slot sets of obligatory values (<cite>*</cite> rows).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Set</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="yumcha.domain.data_specs.phonology.PhonologyData.optional_domains">
+<span class="sig-name descname"><span class="pre">optional_domains</span></span><a class="headerlink" href="#yumcha.domain.data_specs.phonology.PhonologyData.optional_domains" title="Link to this definition"></a></dt>
+<dd><p>Per-slot sets of optional values (<cite>?</cite> rows).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Set</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="yumcha.domain.data_specs.phonology.PhonologyData.negative_pattern_tuples">
+<span class="sig-name descname"><span class="pre">negative_pattern_tuples</span></span><a class="headerlink" href="#yumcha.domain.data_specs.phonology.PhonologyData.negative_pattern_tuples" title="Link to this definition"></a></dt>
+<dd><p>Sequence of forbidden pattern tuples (<cite>x</cite> rows).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.pattern.Pattern" title="yumcha.domain.primitives.pattern.Pattern"><code class="xref py py-type docutils literal notranslate"><span class="pre">Pattern</span></code></a>]]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>)</p></li>
+<li><p><strong>fields</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span>)</p></li>
+<li><p><strong>required_domains</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Set</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]]</span>)</p></li>
+<li><p><strong>optional_domains</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Set</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]]</span>)</p></li>
+<li><p><strong>negative_pattern_tuples</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.pattern.Pattern" title="yumcha.domain.primitives.pattern.Pattern"><code class="xref py py-type docutils literal notranslate"><span class="pre">Pattern</span></code></a>]]</span>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="id0">
+<span class="sig-name descname"><span class="pre">fields</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#id0" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="id1">
+<span class="sig-name descname"><span class="pre">id</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#id1" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="id2">
+<span class="sig-name descname"><span class="pre">negative_pattern_tuples</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.pattern.Pattern" title="yumcha.domain.primitives.pattern.Pattern"><span class="pre">Pattern</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#id2" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="id3">
+<span class="sig-name descname"><span class="pre">optional_domains</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">Set</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#id3" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="id4">
+<span class="sig-name descname"><span class="pre">required_domains</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">Set</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#id4" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-yumcha.domain.data_specs.scheme">
+<span id="yumcha-domain-data-specs-scheme-module"></span><h2>yumcha.domain.data_specs.scheme module<a class="headerlink" href="#module-yumcha.domain.data_specs.scheme" title="Link to this heading"></a></h2>
+<p>Data specification containers for scheme definitions.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="yumcha.domain.data_specs.scheme.SchemeData">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">yumcha.domain.data_specs.scheme.</span></span><span class="sig-name descname"><span class="pre">SchemeData</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">intermediate_fields</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">intermediate_index_partitions</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">intermediate_domains</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fields</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">index_partitions</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">domains</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bidirectional_relations</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">forward_relations</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reverse_relations</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">negative_forward_sequences</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">negative_reverse_sequences</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/domain/data_specs/scheme.html#SchemeData"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.domain.data_specs.scheme.SchemeData" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Container holding parsed scheme specification data.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="yumcha.domain.data_specs.scheme.SchemeData.id">
+<span class="sig-name descname"><span class="pre">id</span></span><a class="headerlink" href="#yumcha.domain.data_specs.scheme.SchemeData.id" title="Link to this definition"></a></dt>
+<dd><p>Unique identifier of the scheme system.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="yumcha.domain.data_specs.scheme.SchemeData.intermediate_fields">
+<span class="sig-name descname"><span class="pre">intermediate_fields</span></span><a class="headerlink" href="#yumcha.domain.data_specs.scheme.SchemeData.intermediate_fields" title="Link to this definition"></a></dt>
+<dd><p>Field (slot) names for the intermediate representation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="yumcha.domain.data_specs.scheme.SchemeData.intermediate_index_partitions">
+<span class="sig-name descname"><span class="pre">intermediate_index_partitions</span></span><a class="headerlink" href="#yumcha.domain.data_specs.scheme.SchemeData.intermediate_index_partitions" title="Link to this definition"></a></dt>
+<dd><p>Index partition sets for each intermediate slot.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Set</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>]]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="yumcha.domain.data_specs.scheme.SchemeData.intermediate_domains">
+<span class="sig-name descname"><span class="pre">intermediate_domains</span></span><a class="headerlink" href="#yumcha.domain.data_specs.scheme.SchemeData.intermediate_domains" title="Link to this definition"></a></dt>
+<dd><p>Sets of allowed symbols for each intermediate slot.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Set</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="yumcha.domain.data_specs.scheme.SchemeData.fields">
+<span class="sig-name descname"><span class="pre">fields</span></span><a class="headerlink" href="#yumcha.domain.data_specs.scheme.SchemeData.fields" title="Link to this definition"></a></dt>
+<dd><p>Field (slot) names for the scheme.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="yumcha.domain.data_specs.scheme.SchemeData.index_partitions">
+<span class="sig-name descname"><span class="pre">index_partitions</span></span><a class="headerlink" href="#yumcha.domain.data_specs.scheme.SchemeData.index_partitions" title="Link to this definition"></a></dt>
+<dd><p>Index partition sets for each scheme slot.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Set</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>]]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="yumcha.domain.data_specs.scheme.SchemeData.domains">
+<span class="sig-name descname"><span class="pre">domains</span></span><a class="headerlink" href="#yumcha.domain.data_specs.scheme.SchemeData.domains" title="Link to this definition"></a></dt>
+<dd><p>Sets of allowed symbols for each scheme slot.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Set</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="yumcha.domain.data_specs.scheme.SchemeData.bidirectional_relations">
+<span class="sig-name descname"><span class="pre">bidirectional_relations</span></span><a class="headerlink" href="#yumcha.domain.data_specs.scheme.SchemeData.bidirectional_relations" title="Link to this definition"></a></dt>
+<dd><p>Bidirectional relations between intermediate and scheme tuples.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.relation.RawRelation" title="yumcha.domain.primitives.relation.RawRelation"><code class="xref py py-type docutils literal notranslate"><span class="pre">RawRelation</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="yumcha.domain.data_specs.scheme.SchemeData.forward_relations">
+<span class="sig-name descname"><span class="pre">forward_relations</span></span><a class="headerlink" href="#yumcha.domain.data_specs.scheme.SchemeData.forward_relations" title="Link to this definition"></a></dt>
+<dd><p>Forward-only relations from intermediate to scheme tuples.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.relation.RawRelation" title="yumcha.domain.primitives.relation.RawRelation"><code class="xref py py-type docutils literal notranslate"><span class="pre">RawRelation</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="yumcha.domain.data_specs.scheme.SchemeData.reverse_relations">
+<span class="sig-name descname"><span class="pre">reverse_relations</span></span><a class="headerlink" href="#yumcha.domain.data_specs.scheme.SchemeData.reverse_relations" title="Link to this definition"></a></dt>
+<dd><p>Reverse-only relations from scheme to intermediate tuples.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.relation.RawRelation" title="yumcha.domain.primitives.relation.RawRelation"><code class="xref py py-type docutils literal notranslate"><span class="pre">RawRelation</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="yumcha.domain.data_specs.scheme.SchemeData.negative_forward_sequences">
+<span class="sig-name descname"><span class="pre">negative_forward_sequences</span></span><a class="headerlink" href="#yumcha.domain.data_specs.scheme.SchemeData.negative_forward_sequences" title="Link to this definition"></a></dt>
+<dd><p>Prohibited intermediate pattern sequences.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.pattern.Pattern" title="yumcha.domain.primitives.pattern.Pattern"><code class="xref py py-type docutils literal notranslate"><span class="pre">Pattern</span></code></a>]]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="yumcha.domain.data_specs.scheme.SchemeData.negative_reverse_sequences">
+<span class="sig-name descname"><span class="pre">negative_reverse_sequences</span></span><a class="headerlink" href="#yumcha.domain.data_specs.scheme.SchemeData.negative_reverse_sequences" title="Link to this definition"></a></dt>
+<dd><p>Prohibited scheme pattern sequences.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.pattern.Pattern" title="yumcha.domain.primitives.pattern.Pattern"><code class="xref py py-type docutils literal notranslate"><span class="pre">Pattern</span></code></a>]]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>id</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>)</p></li>
+<li><p><strong>intermediate_fields</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span>)</p></li>
+<li><p><strong>intermediate_index_partitions</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Set</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>]]</span>)</p></li>
+<li><p><strong>intermediate_domains</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Set</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]]</span>)</p></li>
+<li><p><strong>fields</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]</span>)</p></li>
+<li><p><strong>index_partitions</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Set</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code>]]</span>)</p></li>
+<li><p><strong>domains</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Set</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]]</span>)</p></li>
+<li><p><strong>bidirectional_relations</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.relation.RawRelation" title="yumcha.domain.primitives.relation.RawRelation"><code class="xref py py-type docutils literal notranslate"><span class="pre">RawRelation</span></code></a>]</span>)</p></li>
+<li><p><strong>forward_relations</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.relation.RawRelation" title="yumcha.domain.primitives.relation.RawRelation"><code class="xref py py-type docutils literal notranslate"><span class="pre">RawRelation</span></code></a>]</span>)</p></li>
+<li><p><strong>reverse_relations</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.relation.RawRelation" title="yumcha.domain.primitives.relation.RawRelation"><code class="xref py py-type docutils literal notranslate"><span class="pre">RawRelation</span></code></a>]</span>)</p></li>
+<li><p><strong>negative_forward_sequences</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.pattern.Pattern" title="yumcha.domain.primitives.pattern.Pattern"><code class="xref py py-type docutils literal notranslate"><span class="pre">Pattern</span></code></a>]]</span>)</p></li>
+<li><p><strong>negative_reverse_sequences</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code>[<a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.pattern.Pattern" title="yumcha.domain.primitives.pattern.Pattern"><code class="xref py py-type docutils literal notranslate"><span class="pre">Pattern</span></code></a>]]</span>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="id5">
+<span class="sig-name descname"><span class="pre">bidirectional_relations</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.relation.RawRelation" title="yumcha.domain.primitives.relation.RawRelation"><span class="pre">RawRelation</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#id5" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="id6">
+<span class="sig-name descname"><span class="pre">domains</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">Set</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#id6" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="id7">
+<span class="sig-name descname"><span class="pre">fields</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#id7" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="id8">
+<span class="sig-name descname"><span class="pre">forward_relations</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.relation.RawRelation" title="yumcha.domain.primitives.relation.RawRelation"><span class="pre">RawRelation</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#id8" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="id9">
+<span class="sig-name descname"><span class="pre">id</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#id9" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="id10">
+<span class="sig-name descname"><span class="pre">index_partitions</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">Set</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#id10" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="id11">
+<span class="sig-name descname"><span class="pre">intermediate_domains</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">Set</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#id11" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="id12">
+<span class="sig-name descname"><span class="pre">intermediate_fields</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#id12" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="id13">
+<span class="sig-name descname"><span class="pre">intermediate_index_partitions</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">Set</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#id13" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="yumcha.domain.data_specs.scheme.SchemeData.intermediate_slot_length">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">intermediate_slot_length</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#yumcha.domain.data_specs.scheme.SchemeData.intermediate_slot_length" title="Link to this definition"></a></dt>
+<dd><p>The total number of slots in the intermediate scheme representation.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="id14">
+<span class="sig-name descname"><span class="pre">negative_forward_sequences</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.pattern.Pattern" title="yumcha.domain.primitives.pattern.Pattern"><span class="pre">Pattern</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#id14" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="id15">
+<span class="sig-name descname"><span class="pre">negative_reverse_sequences</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.pattern.Pattern" title="yumcha.domain.primitives.pattern.Pattern"><span class="pre">Pattern</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#id15" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="id16">
+<span class="sig-name descname"><span class="pre">reverse_relations</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.relation.RawRelation" title="yumcha.domain.primitives.relation.RawRelation"><span class="pre">RawRelation</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#id16" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="yumcha.domain.data_specs.scheme.SchemeData.slot_length">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">slot_length</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#yumcha.domain.data_specs.scheme.SchemeData.slot_length" title="Link to this definition"></a></dt>
+<dd><p>The total number of slots in the target scheme representation.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-yumcha.domain.data_specs">
+<span id="module-contents"></span><h2>Module contents<a class="headerlink" href="#module-yumcha.domain.data_specs" title="Link to this heading"></a></h2>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, tommycs127.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

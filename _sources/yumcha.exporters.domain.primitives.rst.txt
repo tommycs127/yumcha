@@ -1,0 +1,15 @@
+yumcha.exporters.domain.primitives namespace
+============================================
+
+.. py:module:: yumcha.exporters.domain.primitives
+
+Submodules
+----------
+
+yumcha.exporters.domain.primitives.datacell module
+--------------------------------------------------
+
+.. automodule:: yumcha.exporters.domain.primitives.datacell
+   :members:
+   :show-inheritance:
+   :undoc-members:

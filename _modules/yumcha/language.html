@@ -1,0 +1,840 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>yumcha.language &mdash; yumcha  documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+      <link rel="stylesheet" type="text/css" href="../../_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="../../_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/dark_mode_js/default_dark.js?v=fd565c74"></script>
+      <script src="../../_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            yumcha
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../modules.html">yumcha</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">yumcha</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">yumcha.language</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for yumcha.language</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Coordinates phonological representations and orthographic/romanization schemes.</span>
+
+<span class="sd">This module provides the central `Language` class bridging core phonological</span>
+<span class="sd">representations and external orthographic or romanization schemes. It supports</span>
+<span class="sd">lexical tokenization, relational parsing, cross-representation conversion,</span>
+<span class="sd">phonotactic validation, and roundtrip integrity checks.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">MappingProxyType</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.domain.primitives.directives</span><span class="w"> </span><span class="kn">import</span> <span class="n">SchemeDirective</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.domain.primitives.negative_pattern_tuple</span><span class="w"> </span><span class="kn">import</span> <span class="n">NegativePatternTuple</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.domain.primitives.pattern_tuple</span><span class="w"> </span><span class="kn">import</span> <span class="n">PatternTuple</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.domain.primitives.relation_partition</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">CompleteRelationPartition</span><span class="p">,</span>
+    <span class="n">RelationPartition</span><span class="p">,</span>
+    <span class="n">is_complete_partition</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.domain.primitives.representation</span><span class="w"> </span><span class="kn">import</span> <span class="n">PhonologyRepresentation</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.domain.primitives.result</span><span class="w"> </span><span class="kn">import</span> <span class="n">Result</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">AmbiguityError</span><span class="p">,</span>
+    <span class="n">PartitionError</span><span class="p">,</span>
+    <span class="n">PhonologyError</span><span class="p">,</span>
+    <span class="n">RoundtripError</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.exceptions.helpers.ambiguity_error</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_ambiguity_error</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.exceptions.helpers.no_match_error</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_no_match_error</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.exceptions.helpers.phonotactic_error</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_phonotactic_error</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.domain.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Phonology</span><span class="p">,</span> <span class="n">Scheme</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.domain.primitives.pattern</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pattern</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.domain.primitives.relations</span><span class="w"> </span><span class="kn">import</span> <span class="n">Relations</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.domain.primitives.representation</span><span class="w"> </span><span class="kn">import</span> <span class="n">SchemeRepresentation</span>
+
+
+<div class="viewcode-block" id="Language">
+<a class="viewcode-back" href="../../yumcha.html#yumcha.language.Language">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">Language</span><span class="p">[</span><span class="n">PhonologyRepresentationT</span><span class="p">:</span> <span class="n">PhonologyRepresentation</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Coordinate a phonology specification and its registered schemes.</span>
+
+<span class="sd">    Provides APIs for lexical tokenization, relational parsing, and conversion</span>
+<span class="sd">    between intermediate phonological representations and registered schemes.</span>
+<span class="sd">    Validates phonotactic constraints and checks roundtrip integrity when</span>
+<span class="sd">    required by the resolved relation partition.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">phonology</span><span class="p">:</span> <span class="n">Phonology</span><span class="p">[</span><span class="n">PhonologyRepresentationT</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Initialize a `Language` instance with a phonology specification.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            phonology: Phonology specification defining character sets, domain</span>
+<span class="sd">                definitions, and phonotactic rules.</span>
+<span class="sd">        """</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_phonology</span><span class="p">:</span> <span class="n">Phonology</span><span class="p">[</span><span class="n">PhonologyRepresentationT</span><span class="p">]</span> <span class="o">=</span> <span class="n">phonology</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_schemes</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Scheme</span><span class="p">[</span><span class="n">SchemeRepresentation</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_schemes_view</span><span class="p">:</span> <span class="n">MappingProxyType</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Scheme</span><span class="p">[</span><span class="n">SchemeRepresentation</span><span class="p">]]</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">MappingProxyType</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_schemes</span><span class="p">)</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">name</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the identifier of the underlying phonology."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_phonology</span><span class="o">.</span><span class="n">id</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">phonology</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Phonology</span><span class="p">[</span><span class="n">PhonologyRepresentationT</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Return the underlying phonology specification."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_phonology</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">schemes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MappingProxyType</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Scheme</span><span class="p">[</span><span class="n">SchemeRepresentation</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""Return a read-only mapping of registered schemes keyed by ID."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_schemes_view</span>
+
+<div class="viewcode-block" id="Language.add_scheme">
+<a class="viewcode-back" href="../../yumcha.html#yumcha.language.Language.add_scheme">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_scheme</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">scheme</span><span class="p">:</span> <span class="n">Scheme</span><span class="p">[</span><span class="n">SchemeRepresentation</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Validate and register a scheme against the active phonology.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            scheme: Scheme instance to register.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            KeyError: If a scheme with `scheme.id` is already registered.</span>
+<span class="sd">            PhonologyError: If `scheme` misses required phonemes or defines</span>
+<span class="sd">                redundant phonemes outside the phonology's total domains.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">scheme_id</span> <span class="o">:=</span> <span class="n">scheme</span><span class="o">.</span><span class="n">id</span><span class="p">)</span> <span class="ow">in</span> <span class="p">(</span><span class="n">schemes</span> <span class="o">:=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_schemes</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"scheme </span><span class="si">{</span><span class="n">scheme_id</span><span class="si">!r}</span><span class="s2"> is already registered; "</span>
+                <span class="o">+</span> <span class="s2">"remove the existing scheme before adding a new one"</span>
+            <span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">validate_scheme_phonology</span><span class="p">(</span><span class="n">scheme</span><span class="p">)</span>
+
+        <span class="n">schemes</span><span class="p">[</span><span class="n">scheme_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">scheme</span></div>
+
+
+<div class="viewcode-block" id="Language.validate_scheme_phonology">
+<a class="viewcode-back" href="../../yumcha.html#yumcha.language.Language.validate_scheme_phonology">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">validate_scheme_phonology</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">scheme</span><span class="p">:</span> <span class="n">Scheme</span><span class="p">[</span><span class="n">SchemeRepresentation</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Validate scheme intermediate domains against phonology domains.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            scheme: Scheme instance to validate.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            PhonologyError: If required phonemes are missing for any field or</span>
+<span class="sd">                unsupported phonemes appear in any scheme intermediate domain.</span>
+<span class="sd">        """</span>
+        <span class="n">phonology</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">phonology</span>
+
+        <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="p">(</span>
+            <span class="n">phonology_total_domain</span><span class="p">,</span>
+            <span class="n">phonology_required_domain</span><span class="p">,</span>
+            <span class="n">scheme_domain</span><span class="p">,</span>
+        <span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span>
+            <span class="nb">zip</span><span class="p">(</span>
+                <span class="n">phonology</span><span class="o">.</span><span class="n">total_domains</span><span class="p">,</span>
+                <span class="n">phonology</span><span class="o">.</span><span class="n">required_domains</span><span class="p">,</span>
+                <span class="n">scheme</span><span class="o">.</span><span class="n">intermediate_domains</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">):</span>
+            <span class="k">if</span> <span class="n">missing_charset</span> <span class="o">:=</span> <span class="n">phonology_required_domain</span><span class="o">.</span><span class="n">difference</span><span class="p">(</span><span class="n">scheme_domain</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="n">PhonologyError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"missing phonemes </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">missing_charset</span><span class="p">)</span><span class="si">!r}</span><span class="s2"> "</span>
+                    <span class="o">+</span> <span class="sa">f</span><span class="s2">"for field </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">phonology</span><span class="o">.</span><span class="n">fields</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="si">!r}</span><span class="s2">"</span>
+                <span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">redundant_charset</span> <span class="o">:=</span> <span class="n">scheme_domain</span><span class="o">.</span><span class="n">difference</span><span class="p">(</span><span class="n">phonology_total_domain</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="n">PhonologyError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"redundant phonemes </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">redundant_charset</span><span class="p">)</span><span class="si">!r}</span><span class="s2"> "</span>
+                    <span class="o">+</span> <span class="sa">f</span><span class="s2">"for field </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">phonology</span><span class="o">.</span><span class="n">fields</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="si">!r}</span><span class="s2">"</span>
+                <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Language.get_scheme">
+<a class="viewcode-back" href="../../yumcha.html#yumcha.language.Language.get_scheme">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_scheme</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">scheme_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Scheme</span><span class="p">[</span><span class="n">SchemeRepresentation</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Retrieve a registered scheme by identifier.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            scheme_id: Identifier of the registered scheme.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Registered `Scheme` instance for `scheme_id`.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            KeyError: If no scheme with `scheme_id` is registered.</span>
+<span class="sd">        """</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_schemes</span><span class="p">[</span><span class="n">scheme_id</span><span class="p">]</span>
+        <span class="k">except</span> <span class="ne">KeyError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"scheme </span><span class="si">{</span><span class="n">scheme_id</span><span class="si">!r}</span><span class="s2"> is not registered"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span></div>
+
+
+<div class="viewcode-block" id="Language.tokenize_to_intermediate">
+<a class="viewcode-back" href="../../yumcha.html#yumcha.language.Language.tokenize_to_intermediate">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">tokenize_to_intermediate</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">string</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">PhonologyRepresentationT</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Tokenize an intermediate string into candidate phonology representations.</span>
+
+<span class="sd">        Canonicalizes `string` and instantiates each candidate token sequence</span>
+<span class="sd">        with the phonology representation class without running relation</span>
+<span class="sd">        solving or phonotactic checks.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            string: Input string in intermediate phonological notation.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Sequence of `PhonologyRepresentation` instances matching `string`.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            NoMatchError: If no valid tokenization is produced.</span>
+<span class="sd">            TokenizationError: If tokenization is ambiguous.</span>
+<span class="sd">        """</span>
+        <span class="n">phonology</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">phonology</span>
+        <span class="n">phonology_cls</span> <span class="o">=</span> <span class="n">phonology</span><span class="o">.</span><span class="n">cls</span>
+        <span class="n">canonicalized_string</span> <span class="o">=</span> <span class="n">phonology</span><span class="o">.</span><span class="n">canonicalizer</span><span class="o">.</span><span class="n">canonicalize</span><span class="p">(</span><span class="n">string</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">[</span>
+            <span class="n">phonology_cls</span><span class="p">(</span><span class="o">*</span><span class="n">token</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">phonology</span><span class="o">.</span><span class="n">tokenizer</span><span class="o">.</span><span class="n">tokenize</span><span class="p">(</span><span class="n">canonicalized_string</span><span class="p">)</span>
+        <span class="p">]</span></div>
+
+
+<div class="viewcode-block" id="Language.tokenize_to_scheme">
+<a class="viewcode-back" href="../../yumcha.html#yumcha.language.Language.tokenize_to_scheme">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">tokenize_to_scheme</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">string</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">scheme_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">SchemeRepresentation</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Tokenize a string into candidate representations for a registered scheme.</span>
+
+<span class="sd">        Canonicalizes `string` and instantiates each candidate token sequence</span>
+<span class="sd">        with the scheme representation class without running relation solving,</span>
+<span class="sd">        phonotactic checks, or roundtrip validation. Use `parse_to_scheme` for</span>
+<span class="sd">        full relational parsing.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            string: Input string in the target scheme's notation.</span>
+<span class="sd">            scheme_id: Identifier of the target registered scheme.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Sequence of `SchemeRepresentation` instances matching `string`.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            KeyError: If `scheme_id` is not registered.</span>
+<span class="sd">            NoMatchError: If no valid scheme tokenization is produced.</span>
+<span class="sd">            TokenizationError: If tokenization is ambiguous.</span>
+<span class="sd">        """</span>
+        <span class="n">scheme</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_scheme</span><span class="p">(</span><span class="n">scheme_id</span><span class="p">)</span>
+        <span class="n">scheme_cls</span> <span class="o">=</span> <span class="n">scheme</span><span class="o">.</span><span class="n">cls</span>
+        <span class="n">canonicalized_string</span> <span class="o">=</span> <span class="n">scheme</span><span class="o">.</span><span class="n">canonicalizer</span><span class="o">.</span><span class="n">canonicalize</span><span class="p">(</span><span class="n">string</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">[</span>
+            <span class="n">scheme_cls</span><span class="p">(</span><span class="o">*</span><span class="n">token</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">scheme</span><span class="o">.</span><span class="n">tokenizer</span><span class="o">.</span><span class="n">tokenize</span><span class="p">(</span><span class="n">canonicalized_string</span><span class="p">)</span>
+        <span class="p">]</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_intermediate_input</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">string</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">phonology</span><span class="p">:</span> <span class="n">Phonology</span><span class="p">[</span><span class="n">PhonologyRepresentationT</span><span class="p">],</span>
+        <span class="n">scheme</span><span class="p">:</span> <span class="n">Scheme</span><span class="p">[</span><span class="n">SchemeRepresentation</span><span class="p">],</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CompleteRelationPartition</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Resolve and validate intermediate-formatted input against a scheme.</span>
+
+<span class="sd">        Resolves `string` via the scheme's intermediate tokenizer and forward</span>
+<span class="sd">        relation index, checks phonotactic constraints on the reduced</span>
+<span class="sd">        intermediate tuple, and verifies forward roundtrip consistency when</span>
+<span class="sd">        `relation_partition.is_roundtrippable` is true.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            string: Input string in intermediate phonological notation.</span>
+<span class="sd">            phonology: Phonology specification for canonicalization and</span>
+<span class="sd">                phonotactic validation.</span>
+<span class="sd">            scheme: Scheme providing tokenizers, relations, indexes, and</span>
+<span class="sd">                roundtrip rules.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Resolved and validated `CompleteRelationPartition`.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            NoMatchError: If no complete relation partition is found.</span>
+<span class="sd">            AmbiguityError: If multiple complete relation partitions match.</span>
+<span class="sd">            PhonotacticError: If the intermediate or roundtripped representation</span>
+<span class="sd">                violates a phonotactic constraint.</span>
+<span class="sd">            RoundtripError: If forward roundtrip resolution does not match.</span>
+<span class="sd">        """</span>
+        <span class="n">query_non_phonotactic_mask</span> <span class="o">=</span> <span class="n">phonology</span><span class="o">.</span><span class="n">negation_indexer</span><span class="o">.</span><span class="n">query</span>
+        <span class="n">phonotactic_constraints</span> <span class="o">=</span> <span class="n">phonology</span><span class="o">.</span><span class="n">negative_pattern_tuples</span>
+
+        <span class="n">relation_partition</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resolve</span><span class="p">(</span>
+            <span class="n">string</span><span class="p">,</span>
+            <span class="n">canonicalize_fn</span><span class="o">=</span><span class="n">phonology</span><span class="o">.</span><span class="n">canonicalizer</span><span class="o">.</span><span class="n">canonicalize</span><span class="p">,</span>
+            <span class="n">tokenize_fn</span><span class="o">=</span><span class="n">scheme</span><span class="o">.</span><span class="n">intermediate_tokenizer</span><span class="o">.</span><span class="n">tokenize</span><span class="p">,</span>
+            <span class="n">relations</span><span class="o">=</span><span class="n">scheme</span><span class="o">.</span><span class="n">relations</span><span class="p">,</span>
+            <span class="n">query_mask_fn</span><span class="o">=</span><span class="n">scheme</span><span class="o">.</span><span class="n">relation_indexer</span><span class="o">.</span><span class="n">query_intermediate_mask</span><span class="p">,</span>
+            <span class="n">negation_query_fn</span><span class="o">=</span><span class="n">scheme</span><span class="o">.</span><span class="n">intermediate_negation_indexer</span><span class="o">.</span><span class="n">query</span><span class="p">,</span>
+            <span class="n">negation_mask_shift</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">scheme</span><span class="o">.</span><span class="n">negative_forward_sequences</span><span class="p">),</span>
+            <span class="n">implicit_negation_sequences</span><span class="o">=</span><span class="n">scheme</span><span class="o">.</span><span class="n">implicit_negative_forward_sequences</span><span class="p">,</span>
+            <span class="n">phonotactic_negation_query_fn</span><span class="o">=</span><span class="n">query_non_phonotactic_mask</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="n">intermediate_pattern_tuple</span><span class="p">,</span> <span class="n">scheme_pattern_tuple</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">relation_partition</span><span class="o">.</span><span class="n">reduced_intermediate_pattern_tuple</span><span class="p">,</span>
+            <span class="n">relation_partition</span><span class="o">.</span><span class="n">reduced_scheme_pattern_tuple</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">non_phonotactic_mask</span> <span class="o">:=</span> <span class="n">query_non_phonotactic_mask</span><span class="p">(</span>
+            <span class="n">intermediate_pattern_tuple</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="n">build_phonotactic_error</span><span class="p">(</span>
+                <span class="n">string</span><span class="p">,</span>
+                <span class="n">type_</span><span class="o">=</span><span class="s2">"intermediate"</span><span class="p">,</span>
+                <span class="n">phonotactic_constraints</span><span class="o">=</span><span class="n">phonotactic_constraints</span><span class="p">,</span>
+                <span class="n">non_phonotactic_mask</span><span class="o">=</span><span class="n">non_phonotactic_mask</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">relation_partition</span><span class="o">.</span><span class="n">is_roundtrippable</span><span class="p">:</span>
+            <span class="n">roundtrip_relation_partition</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resolve</span><span class="p">(</span>
+                <span class="n">scheme_pattern_tuple</span><span class="o">.</span><span class="n">to_string</span><span class="p">(),</span>
+                <span class="n">canonicalize_fn</span><span class="o">=</span><span class="n">scheme</span><span class="o">.</span><span class="n">canonicalizer</span><span class="o">.</span><span class="n">canonicalize</span><span class="p">,</span>
+                <span class="n">tokenize_fn</span><span class="o">=</span><span class="n">scheme</span><span class="o">.</span><span class="n">tokenizer</span><span class="o">.</span><span class="n">tokenize</span><span class="p">,</span>
+                <span class="n">relations</span><span class="o">=</span><span class="n">scheme</span><span class="o">.</span><span class="n">relations</span><span class="p">,</span>
+                <span class="n">query_mask_fn</span><span class="o">=</span><span class="n">scheme</span><span class="o">.</span><span class="n">relation_indexer</span><span class="o">.</span><span class="n">query_scheme_mask</span><span class="p">,</span>
+                <span class="n">negation_query_fn</span><span class="o">=</span><span class="n">scheme</span><span class="o">.</span><span class="n">negation_indexer</span><span class="o">.</span><span class="n">query</span><span class="p">,</span>
+                <span class="n">negation_mask_shift</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">scheme</span><span class="o">.</span><span class="n">negative_reverse_sequences</span><span class="p">),</span>
+                <span class="n">implicit_negation_sequences</span><span class="o">=</span><span class="n">scheme</span><span class="o">.</span><span class="n">implicit_negative_reverse_sequences</span><span class="p">,</span>
+                <span class="n">phonotactic_negation_query_fn</span><span class="o">=</span><span class="n">query_non_phonotactic_mask</span><span class="p">,</span>
+            <span class="p">)</span>
+
+            <span class="n">roundtrip_intermediate_pattern_tuple</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">roundtrip_relation_partition</span><span class="o">.</span><span class="n">reduced_intermediate_pattern_tuple</span>
+            <span class="p">)</span>
+
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">relation_partition</span><span class="o">.</span><span class="n">forward_equal</span><span class="p">(</span><span class="n">roundtrip_relation_partition</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="n">RoundtripError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"expected roundtripped intermediate string to be </span><span class="si">{</span><span class="n">string</span><span class="si">!r}</span><span class="s2">, "</span>
+                    <span class="o">+</span> <span class="sa">f</span><span class="s2">"got </span><span class="si">{</span><span class="n">roundtrip_intermediate_pattern_tuple</span><span class="o">.</span><span class="n">to_string</span><span class="p">()</span><span class="si">!r}</span><span class="s2">"</span>
+                <span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">roundtrip_negation_indexes</span> <span class="o">:=</span> <span class="n">query_non_phonotactic_mask</span><span class="p">(</span>
+                <span class="n">roundtrip_intermediate_pattern_tuple</span>
+            <span class="p">):</span>
+                <span class="k">raise</span> <span class="n">build_phonotactic_error</span><span class="p">(</span>
+                    <span class="n">string</span><span class="p">,</span>
+                    <span class="n">type_</span><span class="o">=</span><span class="s2">"roundtripped scheme"</span><span class="p">,</span>
+                    <span class="n">phonotactic_constraints</span><span class="o">=</span><span class="n">phonotactic_constraints</span><span class="p">,</span>
+                    <span class="n">non_phonotactic_mask</span><span class="o">=</span><span class="n">roundtrip_negation_indexes</span><span class="p">,</span>
+                <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">relation_partition</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_scheme_input</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">string</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">phonology</span><span class="p">:</span> <span class="n">Phonology</span><span class="p">[</span><span class="n">PhonologyRepresentationT</span><span class="p">],</span>
+        <span class="n">scheme</span><span class="p">:</span> <span class="n">Scheme</span><span class="p">[</span><span class="n">SchemeRepresentation</span><span class="p">],</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CompleteRelationPartition</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Resolve and validate scheme-formatted input against a scheme.</span>
+
+<span class="sd">        Resolves `string` via the scheme's tokenizer and reverse relation index,</span>
+<span class="sd">        checks phonotactic constraints on the reduced intermediate tuple, and</span>
+<span class="sd">        verifies reverse roundtrip consistency when</span>
+<span class="sd">        `relation_partition.is_roundtrippable` is true.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            string: Input string in the scheme's notation.</span>
+<span class="sd">            phonology: Phonology specification for canonicalization and</span>
+<span class="sd">                phonotactic validation.</span>
+<span class="sd">            scheme: Scheme providing tokenizers, relations, indexes, and</span>
+<span class="sd">                roundtrip rules.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Resolved and validated `CompleteRelationPartition`.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            NoMatchError: If no complete relation partition is found.</span>
+<span class="sd">            AmbiguityError: If multiple complete relation partitions match.</span>
+<span class="sd">            PhonotacticError: If the intermediate or roundtripped representation</span>
+<span class="sd">                violates a phonotactic constraint.</span>
+<span class="sd">            RoundtripError: If reverse roundtrip resolution does not match.</span>
+<span class="sd">        """</span>
+        <span class="n">query_phonotactic_indexes</span> <span class="o">=</span> <span class="n">phonology</span><span class="o">.</span><span class="n">negation_indexer</span><span class="o">.</span><span class="n">query</span>
+        <span class="n">phonotactic_constraints</span> <span class="o">=</span> <span class="n">phonology</span><span class="o">.</span><span class="n">negative_pattern_tuples</span>
+
+        <span class="n">relation_partition</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resolve</span><span class="p">(</span>
+            <span class="n">string</span><span class="p">,</span>
+            <span class="n">canonicalize_fn</span><span class="o">=</span><span class="n">scheme</span><span class="o">.</span><span class="n">canonicalizer</span><span class="o">.</span><span class="n">canonicalize</span><span class="p">,</span>
+            <span class="n">tokenize_fn</span><span class="o">=</span><span class="n">scheme</span><span class="o">.</span><span class="n">tokenizer</span><span class="o">.</span><span class="n">tokenize</span><span class="p">,</span>
+            <span class="n">relations</span><span class="o">=</span><span class="n">scheme</span><span class="o">.</span><span class="n">relations</span><span class="p">,</span>
+            <span class="n">query_mask_fn</span><span class="o">=</span><span class="n">scheme</span><span class="o">.</span><span class="n">relation_indexer</span><span class="o">.</span><span class="n">query_scheme_mask</span><span class="p">,</span>
+            <span class="n">negation_query_fn</span><span class="o">=</span><span class="n">scheme</span><span class="o">.</span><span class="n">negation_indexer</span><span class="o">.</span><span class="n">query</span><span class="p">,</span>
+            <span class="n">negation_mask_shift</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">scheme</span><span class="o">.</span><span class="n">negative_reverse_sequences</span><span class="p">),</span>
+            <span class="n">implicit_negation_sequences</span><span class="o">=</span><span class="n">scheme</span><span class="o">.</span><span class="n">implicit_negative_reverse_sequences</span><span class="p">,</span>
+            <span class="n">phonotactic_negation_query_fn</span><span class="o">=</span><span class="n">query_phonotactic_indexes</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="n">intermediate_pattern_tuple</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">relation_partition</span><span class="o">.</span><span class="n">reduced_intermediate_pattern_tuple</span>
+        <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">negation_indexes</span> <span class="o">:=</span> <span class="n">query_phonotactic_indexes</span><span class="p">(</span><span class="n">intermediate_pattern_tuple</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="n">build_phonotactic_error</span><span class="p">(</span>
+                <span class="n">string</span><span class="p">,</span>
+                <span class="n">type_</span><span class="o">=</span><span class="s2">"scheme"</span><span class="p">,</span>
+                <span class="n">phonotactic_constraints</span><span class="o">=</span><span class="n">phonotactic_constraints</span><span class="p">,</span>
+                <span class="n">non_phonotactic_mask</span><span class="o">=</span><span class="n">negation_indexes</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">relation_partition</span><span class="o">.</span><span class="n">is_roundtrippable</span><span class="p">:</span>
+            <span class="n">roundtrip_relation_partition</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resolve</span><span class="p">(</span>
+                <span class="n">intermediate_pattern_tuple</span><span class="o">.</span><span class="n">to_string</span><span class="p">(),</span>
+                <span class="n">canonicalize_fn</span><span class="o">=</span><span class="n">phonology</span><span class="o">.</span><span class="n">canonicalizer</span><span class="o">.</span><span class="n">canonicalize</span><span class="p">,</span>
+                <span class="n">tokenize_fn</span><span class="o">=</span><span class="n">scheme</span><span class="o">.</span><span class="n">intermediate_tokenizer</span><span class="o">.</span><span class="n">tokenize</span><span class="p">,</span>
+                <span class="n">relations</span><span class="o">=</span><span class="n">scheme</span><span class="o">.</span><span class="n">relations</span><span class="p">,</span>
+                <span class="n">query_mask_fn</span><span class="o">=</span><span class="n">scheme</span><span class="o">.</span><span class="n">relation_indexer</span><span class="o">.</span><span class="n">query_intermediate_mask</span><span class="p">,</span>
+                <span class="n">negation_query_fn</span><span class="o">=</span><span class="n">scheme</span><span class="o">.</span><span class="n">intermediate_negation_indexer</span><span class="o">.</span><span class="n">query</span><span class="p">,</span>
+                <span class="n">negation_mask_shift</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">scheme</span><span class="o">.</span><span class="n">negative_forward_sequences</span><span class="p">),</span>
+                <span class="n">implicit_negation_sequences</span><span class="o">=</span><span class="n">scheme</span><span class="o">.</span><span class="n">implicit_negative_forward_sequences</span><span class="p">,</span>
+                <span class="n">phonotactic_negation_query_fn</span><span class="o">=</span><span class="n">query_phonotactic_indexes</span><span class="p">,</span>
+            <span class="p">)</span>
+
+            <span class="n">roundtrip_intermediate_pattern_tuple</span><span class="p">,</span> <span class="n">roundtrip_scheme_pattern_tuple</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">roundtrip_relation_partition</span><span class="o">.</span><span class="n">reduced_intermediate_pattern_tuple</span><span class="p">,</span>
+                <span class="n">roundtrip_relation_partition</span><span class="o">.</span><span class="n">reduced_scheme_pattern_tuple</span><span class="p">,</span>
+            <span class="p">)</span>
+
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">relation_partition</span><span class="o">.</span><span class="n">reverse_equal</span><span class="p">(</span><span class="n">roundtrip_relation_partition</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="n">RoundtripError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"expected roundtripped scheme string to be </span><span class="si">{</span><span class="n">string</span><span class="si">!r}</span><span class="s2">, "</span>
+                    <span class="o">+</span> <span class="sa">f</span><span class="s2">"got </span><span class="si">{</span><span class="n">roundtrip_scheme_pattern_tuple</span><span class="o">.</span><span class="n">to_string</span><span class="p">()</span><span class="si">!r}</span><span class="s2">"</span>
+                <span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">roundtrip_negation_indexes</span> <span class="o">:=</span> <span class="n">query_phonotactic_indexes</span><span class="p">(</span>
+                <span class="n">roundtrip_intermediate_pattern_tuple</span>
+            <span class="p">):</span>
+                <span class="k">raise</span> <span class="n">build_phonotactic_error</span><span class="p">(</span>
+                    <span class="n">string</span><span class="p">,</span>
+                    <span class="n">type_</span><span class="o">=</span><span class="s2">"roundtripped intermediate"</span><span class="p">,</span>
+                    <span class="n">phonotactic_constraints</span><span class="o">=</span><span class="n">phonotactic_constraints</span><span class="p">,</span>
+                    <span class="n">non_phonotactic_mask</span><span class="o">=</span><span class="n">roundtrip_negation_indexes</span><span class="p">,</span>
+                <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">relation_partition</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_resolve</span><span class="p">(</span>
+        <span class="n">string</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">canonicalize_fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">str</span><span class="p">],</span>
+        <span class="n">tokenize_fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">],</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]]],</span>
+        <span class="n">relations</span><span class="p">:</span> <span class="n">Relations</span><span class="p">,</span>
+        <span class="n">query_mask_fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Sequence</span><span class="p">[</span><span class="n">Pattern</span><span class="p">]],</span> <span class="nb">int</span><span class="p">],</span>
+        <span class="n">negation_query_fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Sequence</span><span class="p">[</span><span class="n">Pattern</span><span class="p">]],</span> <span class="nb">int</span><span class="p">],</span>
+        <span class="n">negation_mask_shift</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="n">implicit_negation_sequences</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">NegativePatternTuple</span><span class="p">],</span>
+        <span class="n">phonotactic_negation_query_fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Sequence</span><span class="p">[</span><span class="n">Pattern</span><span class="p">]],</span> <span class="nb">int</span><span class="p">],</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CompleteRelationPartition</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Resolve a string into a unique complete relation partition.</span>
+
+<span class="sd">        Canonicalizes `string`, iterates over candidate tokenizations, filters</span>
+<span class="sd">        negated, incomplete, or non-phonotactic partitions, and records</span>
+<span class="sd">        implicit negation matches for error suggestions when no partition</span>
+<span class="sd">        succeeds.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            string: Raw input string to resolve.</span>
+<span class="sd">            canonicalize_fn: Normalizes `string` prior to tokenization.</span>
+<span class="sd">            tokenize_fn: Yields candidate token tuples for the canonicalized</span>
+<span class="sd">                string.</span>
+<span class="sd">            relations: Relation collection used to extract candidate partitions.</span>
+<span class="sd">            query_mask_fn: Computes the relation index bitmask for a token</span>
+<span class="sd">                sequence.</span>
+<span class="sd">            negation_query_fn: Returns a non-zero negation bitmask if a token</span>
+<span class="sd">                sequence is blocked, or `0` otherwise.</span>
+<span class="sd">            negation_mask_shift: Right-shift count applied to `negation_mask`</span>
+<span class="sd">                to extract implicit negation bits.</span>
+<span class="sd">            implicit_negation_sequences: Negative pattern tuples used to format</span>
+<span class="sd">                suggestions in `NoMatchError`.</span>
+<span class="sd">            phonotactic_negation_query_fn: Returns a non-zero bitmask when a</span>
+<span class="sd">                partition's reduced intermediate tuple is non-phonotactic.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Unique `CompleteRelationPartition` matching `string`.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            NoMatchError: If no complete relation partition is found.</span>
+<span class="sd">            AmbiguityError: If more than one complete relation partition matches.</span>
+<span class="sd">        """</span>
+        <span class="n">results</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">CompleteRelationPartition</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">append_result</span> <span class="o">=</span> <span class="n">results</span><span class="o">.</span><span class="n">append</span>
+
+        <span class="n">seen_masks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">append_mask</span> <span class="o">=</span> <span class="n">seen_masks</span><span class="o">.</span><span class="n">append</span>
+
+        <span class="n">suggestion_indexes_map</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">PatternTuple</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">tokenized</span> <span class="ow">in</span> <span class="n">tokenize_fn</span><span class="p">(</span><span class="n">canonicalize_fn</span><span class="p">(</span><span class="n">string</span><span class="p">)):</span>
+            <span class="n">mask</span> <span class="o">=</span> <span class="n">query_mask_fn</span><span class="p">(</span><span class="n">tokenized</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">negation_mask</span> <span class="o">:=</span> <span class="n">negation_query_fn</span><span class="p">(</span><span class="n">tokenized</span><span class="p">):</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">implicit_negation_mask</span> <span class="o">:=</span> <span class="n">negation_mask</span> <span class="o">&gt;&gt;</span> <span class="n">negation_mask_shift</span><span class="p">):</span>
+                    <span class="k">continue</span>
+
+                <span class="n">suggestion_key</span> <span class="o">=</span> <span class="n">PatternTuple</span><span class="p">(</span><span class="n">tokenized</span><span class="p">)</span>
+                <span class="n">suggestion_indexes_map</span><span class="p">[</span><span class="n">suggestion_key</span><span class="p">]</span> <span class="o">|=</span> <span class="n">implicit_negation_mask</span>
+                <span class="k">continue</span>
+
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">relation_partition</span> <span class="o">=</span> <span class="n">RelationPartition</span><span class="p">(</span><span class="n">relations</span><span class="o">.</span><span class="n">extract_by_mask</span><span class="p">(</span><span class="n">mask</span><span class="p">))</span>
+            <span class="k">except</span> <span class="n">PartitionError</span><span class="p">:</span>
+                <span class="k">continue</span>
+
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">is_complete_partition</span><span class="p">(</span><span class="n">relation_partition</span><span class="p">):</span>
+                <span class="k">continue</span>
+
+            <span class="k">if</span> <span class="n">phonotactic_negation_query_fn</span><span class="p">(</span>
+                <span class="n">relation_partition</span><span class="o">.</span><span class="n">reduced_intermediate_pattern_tuple</span>
+            <span class="p">):</span>
+                <span class="k">continue</span>
+
+            <span class="k">if</span> <span class="n">results</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">build_ambiguity_error</span><span class="p">(</span>
+                    <span class="n">string</span><span class="p">,</span>
+                    <span class="n">relations</span><span class="o">=</span><span class="n">relations</span><span class="p">,</span>
+                    <span class="n">masks</span><span class="o">=</span><span class="n">seen_masks</span> <span class="o">+</span> <span class="p">[</span><span class="n">mask</span><span class="p">],</span>
+                <span class="p">)</span>
+
+            <span class="n">append_result</span><span class="p">(</span><span class="n">relation_partition</span><span class="p">)</span>
+            <span class="n">append_mask</span><span class="p">(</span><span class="n">mask</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">results</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">build_no_match_error</span><span class="p">(</span>
+                <span class="n">string</span><span class="p">,</span>
+                <span class="n">suggestion_indexes_map</span><span class="o">=</span><span class="n">suggestion_indexes_map</span><span class="p">,</span>
+                <span class="n">implicit_negation_sequences</span><span class="o">=</span><span class="n">implicit_negation_sequences</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">results</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+<div class="viewcode-block" id="Language.parse_to_intermediate">
+<a class="viewcode-back" href="../../yumcha.html#yumcha.language.Language.parse_to_intermediate">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">parse_to_intermediate</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">string</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">scheme_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PhonologyRepresentationT</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Parse an intermediate string into a validated phonology representation.</span>
+
+<span class="sd">        Runs relational solving, phonotactic checks, and roundtrip validation</span>
+<span class="sd">        under `scheme_id`, returning the reduced core phonology representation</span>
+<span class="sd">        and overarching directive. Scheme constraints may reject inputs that are</span>
+<span class="sd">        valid against the standalone phonology.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            string: Input string in intermediate phonological notation.</span>
+<span class="sd">            scheme_id: Identifier of the target registered scheme.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            `Result` holding the `PhonologyRepresentation` instance and the</span>
+<span class="sd">            resolved overarching directive.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            KeyError: If `scheme_id` is not registered.</span>
+<span class="sd">            NoMatchError: If no complete relation partition is found.</span>
+<span class="sd">            AmbiguityError: If multiple complete relation partitions match.</span>
+<span class="sd">            PhonotacticError: If phonotactic constraints are violated.</span>
+<span class="sd">            RoundtripError: If required roundtrip validation fails.</span>
+<span class="sd">        """</span>
+        <span class="n">phonology</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">phonology</span>
+        <span class="n">query_phonotactic_indexes</span> <span class="o">=</span> <span class="n">phonology</span><span class="o">.</span><span class="n">negation_indexer</span><span class="o">.</span><span class="n">query</span>
+        <span class="n">phonotactic_constraints</span> <span class="o">=</span> <span class="n">phonology</span><span class="o">.</span><span class="n">negative_pattern_tuples</span>
+
+        <span class="k">if</span> <span class="n">scheme_id</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">tokenized_list</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tokenize_to_intermediate</span><span class="p">(</span><span class="n">string</span><span class="p">)</span>
+            <span class="n">tokenized_list_length</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">tokenized_list</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">tokenized_list_length</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">build_no_match_error</span><span class="p">(</span>
+                    <span class="n">string</span><span class="p">,</span>
+                    <span class="n">suggestion_indexes_map</span><span class="o">=</span><span class="p">{},</span>
+                    <span class="n">implicit_negation_sequences</span><span class="o">=</span><span class="p">[],</span>
+                <span class="p">)</span>
+            <span class="k">elif</span> <span class="n">tokenized_list_length</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">AmbiguityError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"multiple combinations found for string </span><span class="si">{</span><span class="n">string</span><span class="si">!r}</span><span class="s2">"</span>
+                <span class="p">)</span>
+
+            <span class="n">tokenized</span> <span class="o">=</span> <span class="n">tokenized_list</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+            <span class="k">if</span> <span class="n">negation_indexes</span> <span class="o">:=</span> <span class="n">query_phonotactic_indexes</span><span class="p">(</span><span class="n">PatternTuple</span><span class="p">(</span><span class="n">tokenized</span><span class="p">)):</span>
+                <span class="k">raise</span> <span class="n">build_phonotactic_error</span><span class="p">(</span>
+                    <span class="n">string</span><span class="p">,</span>
+                    <span class="n">type_</span><span class="o">=</span><span class="s2">"scheme"</span><span class="p">,</span>
+                    <span class="n">phonotactic_constraints</span><span class="o">=</span><span class="n">phonotactic_constraints</span><span class="p">,</span>
+                    <span class="n">non_phonotactic_mask</span><span class="o">=</span><span class="n">negation_indexes</span><span class="p">,</span>
+                <span class="p">)</span>
+
+            <span class="k">return</span> <span class="n">tokenized</span>
+
+        <span class="n">relation_partition</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_intermediate_input</span><span class="p">(</span>
+            <span class="n">string</span><span class="p">,</span>
+            <span class="n">phonology</span><span class="o">=</span><span class="n">phonology</span><span class="p">,</span>
+            <span class="n">scheme</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">get_scheme</span><span class="p">(</span><span class="n">scheme_id</span><span class="p">),</span>
+        <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">phonology</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="o">*</span><span class="n">relation_partition</span><span class="o">.</span><span class="n">reduced_intermediate_pattern_tuple</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Language.parse_to_scheme">
+<a class="viewcode-back" href="../../yumcha.html#yumcha.language.Language.parse_to_scheme">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">parse_to_scheme</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">string</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">scheme_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SchemeRepresentation</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Parse a scheme string into a validated scheme representation.</span>
+
+<span class="sd">        Runs relational solving, phonotactic checks, and roundtrip validation</span>
+<span class="sd">        under `scheme_id`, returning the reduced scheme representation and</span>
+<span class="sd">        overarching directive.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            string: Input string in the target scheme's notation.</span>
+<span class="sd">            scheme_id: Identifier of the target registered scheme.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            `Result` holding the `SchemeRepresentation` instance and the</span>
+<span class="sd">            resolved overarching directive.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            KeyError: If `scheme_id` is not registered.</span>
+<span class="sd">            NoMatchError: If no complete relation partition is found.</span>
+<span class="sd">            AmbiguityError: If multiple complete relation partitions match.</span>
+<span class="sd">            PhonotacticError: If phonotactic constraints are violated.</span>
+<span class="sd">            RoundtripError: If required roundtrip validation fails.</span>
+<span class="sd">        """</span>
+        <span class="n">relation_partition</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_scheme_input</span><span class="p">(</span>
+            <span class="n">string</span><span class="p">,</span>
+            <span class="n">phonology</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">phonology</span><span class="p">,</span>
+            <span class="n">scheme</span><span class="o">=</span><span class="p">(</span><span class="n">scheme</span> <span class="o">:=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_scheme</span><span class="p">(</span><span class="n">scheme_id</span><span class="p">)),</span>
+        <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">scheme</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="o">*</span><span class="n">relation_partition</span><span class="o">.</span><span class="n">reduced_scheme_pattern_tuple</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Language.convert_to_scheme">
+<a class="viewcode-back" href="../../yumcha.html#yumcha.language.Language.convert_to_scheme">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">convert_to_scheme</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">string</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scheme_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Result</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Convert an intermediate string into a target scheme representation.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            string: Input string in intermediate phonological notation.</span>
+<span class="sd">            scheme_id: Identifier of the target registered scheme.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            `Result` holding the converted `SchemeRepresentation` instance and</span>
+<span class="sd">            the resolved overarching directive.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            KeyError: If `scheme_id` is not registered.</span>
+<span class="sd">            NoMatchError: If no complete relation partition is found.</span>
+<span class="sd">            AmbiguityError: If multiple complete relation partitions match.</span>
+<span class="sd">            PhonotacticError: If phonotactic constraints are violated.</span>
+<span class="sd">            RoundtripError: If required roundtrip validation fails.</span>
+<span class="sd">        """</span>
+        <span class="n">relation_partition</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_intermediate_input</span><span class="p">(</span>
+            <span class="n">string</span><span class="p">,</span>
+            <span class="n">phonology</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">phonology</span><span class="p">,</span>
+            <span class="n">scheme</span><span class="o">=</span><span class="p">(</span><span class="n">scheme</span> <span class="o">:=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_scheme</span><span class="p">(</span><span class="n">scheme_id</span><span class="p">)),</span>
+        <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">Result</span><span class="p">(</span>
+            <span class="n">scheme</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="o">*</span><span class="n">relation_partition</span><span class="o">.</span><span class="n">reduced_scheme_pattern_tuple</span><span class="p">),</span>
+            <span class="n">relation_partition</span><span class="o">.</span><span class="n">overarching_directive</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Language.convert_to_intermediate">
+<a class="viewcode-back" href="../../yumcha.html#yumcha.language.Language.convert_to_intermediate">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">convert_to_intermediate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">string</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">scheme_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Result</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Convert a scheme string into a core phonology representation.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            string: Input string in the registered scheme's notation.</span>
+<span class="sd">            scheme_id: Identifier of the registered scheme for `string`.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            `Result` holding the converted `PhonologyRepresentation` instance</span>
+<span class="sd">            and the resolved overarching directive.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            KeyError: If `scheme_id` is not registered.</span>
+<span class="sd">            NoMatchError: If no complete relation partition is found.</span>
+<span class="sd">            AmbiguityError: If multiple complete relation partitions match.</span>
+<span class="sd">            PhonotacticError: If phonotactic constraints are violated.</span>
+<span class="sd">            RoundtripError: If required roundtrip validation fails.</span>
+<span class="sd">        """</span>
+        <span class="n">relation_partition</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_scheme_input</span><span class="p">(</span>
+            <span class="n">string</span><span class="p">,</span>
+            <span class="n">phonology</span><span class="o">=</span><span class="p">(</span><span class="n">phonology</span> <span class="o">:=</span> <span class="bp">self</span><span class="o">.</span><span class="n">phonology</span><span class="p">),</span>
+            <span class="n">scheme</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">get_scheme</span><span class="p">(</span><span class="n">scheme_id</span><span class="p">),</span>
+        <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">Result</span><span class="p">(</span>
+            <span class="n">phonology</span><span class="o">.</span><span class="n">cls</span><span class="p">(</span><span class="o">*</span><span class="n">relation_partition</span><span class="o">.</span><span class="n">reduced_intermediate_pattern_tuple</span><span class="p">),</span>
+            <span class="n">relation_partition</span><span class="o">.</span><span class="n">overarching_directive</span><span class="p">,</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Language.convert_scheme_to_scheme">
+<a class="viewcode-back" href="../../yumcha.html#yumcha.language.Language.convert_scheme_to_scheme">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">convert_scheme_to_scheme</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">string</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">from_scheme_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">to_scheme_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Result</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Convert a scheme string into another scheme representation.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            string: Input string in the registered scheme's notation.</span>
+<span class="sd">            from_scheme_id: Identifier of the source registered scheme for `string`.</span>
+<span class="sd">            to_scheme_id: Identifier of the target registered scheme.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            `Result` holding the converted `SchemeRepresentation` instance and</span>
+<span class="sd">            the resolved overarching directive.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            KeyError: If `scheme_id` is not registered.</span>
+<span class="sd">            NoMatchError: If no complete relation partition is found.</span>
+<span class="sd">            AmbiguityError: If multiple complete relation partitions match.</span>
+<span class="sd">            PhonotacticError: If phonotactic constraints are violated.</span>
+<span class="sd">            RoundtripError: If required roundtrip validation fails.</span>
+<span class="sd">        """</span>
+        <span class="n">intermediate_result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">convert_to_intermediate</span><span class="p">(</span>
+            <span class="n">string</span><span class="p">,</span>
+            <span class="n">scheme_id</span><span class="o">=</span><span class="n">from_scheme_id</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">scheme_result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">convert_to_scheme</span><span class="p">(</span>
+            <span class="nb">str</span><span class="p">(</span><span class="n">intermediate_result</span><span class="o">.</span><span class="n">representation</span><span class="p">),</span>
+            <span class="n">scheme_id</span><span class="o">=</span><span class="n">to_scheme_id</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">Result</span><span class="p">(</span>
+            <span class="n">representation</span><span class="o">=</span><span class="n">scheme_result</span><span class="o">.</span><span class="n">representation</span><span class="p">,</span>
+            <span class="n">directive</span><span class="o">=</span><span class="p">(</span>
+                <span class="n">intermediate_result</span><span class="o">.</span><span class="n">directive</span>
+                <span class="k">if</span> <span class="n">intermediate_result</span><span class="o">.</span><span class="n">directive</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">SchemeDirective</span><span class="o">.</span><span class="n">BIDIRECTIONAL</span>
+                <span class="k">else</span> <span class="n">scheme_result</span><span class="o">.</span><span class="n">directive</span>
+            <span class="p">),</span>
+        <span class="p">)</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, tommycs127.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

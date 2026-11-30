@@ -1,0 +1,498 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>yumcha.domain.primitives.relation_partition &mdash; yumcha  documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/dark_mode_js/default_dark.js?v=fd565c74"></script>
+      <script src="../../../../_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            yumcha
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../modules.html">yumcha</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">yumcha</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">yumcha.domain.primitives.relation_partition</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for yumcha.domain.primitives.relation_partition</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Partition and reduce collections of scheme relations.</span>
+
+<span class="sd">Provides `RelationPartition` for combining compatible indexed relations,</span>
+<span class="sd">tracking excluded relations, and deriving reduced intermediate and scheme</span>
+<span class="sd">pattern tuples. Also defines a protocol for complete partitions and a type</span>
+<span class="sd">guard for checking partition completeness.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">cached_property</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Protocol</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">...exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ContradictoryPartitionError</span><span class="p">,</span>
+    <span class="n">EmptyPartitionError</span><span class="p">,</span>
+    <span class="n">UnformablePartitionError</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.directives</span><span class="w"> </span><span class="kn">import</span> <span class="n">SchemeDirective</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.pattern_tuple</span><span class="w"> </span><span class="kn">import</span> <span class="n">PatternTuple</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Iterator</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">TypeGuard</span>
+
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.indexed_relation</span><span class="w"> </span><span class="kn">import</span> <span class="n">IndexedRelation</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.pattern_tuple</span><span class="w"> </span><span class="kn">import</span> <span class="n">CompletePatternTuple</span>
+
+
+<span class="n">FORWARD</span> <span class="o">=</span> <span class="n">SchemeDirective</span><span class="o">.</span><span class="n">FORWARD</span>
+<span class="n">REVERSE</span> <span class="o">=</span> <span class="n">SchemeDirective</span><span class="o">.</span><span class="n">REVERSE</span>
+<span class="n">BIDIRECTIONAL</span> <span class="o">=</span> <span class="n">SchemeDirective</span><span class="o">.</span><span class="n">BIDIRECTIONAL</span>
+
+
+<div class="viewcode-block" id="RelationPartition">
+<a class="viewcode-back" href="../../../../yumcha.domain.primitives.html#yumcha.domain.primitives.relation_partition.RelationPartition">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">RelationPartition</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Combines compatible indexed relations into reduced pattern tuples.</span>
+
+<span class="sd">    Relations are processed in input order. Each relation is checked against</span>
+<span class="sd">    the accumulated intermediate and scheme pattern tuples. Relations that</span>
+<span class="sd">    conflict with the accumulated tuples or add no new information are</span>
+<span class="sd">    excluded from the partition.</span>
+
+<span class="sd">    The accepted relations determine the reduced pattern tuples and the</span>
+<span class="sd">    partition's overarching directive. A partition may be incomplete if either</span>
+<span class="sd">    reduced tuple contains unfilled slots.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">relations</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">IndexedRelation</span><span class="p">]):</span>
+<span class="w">        </span><span class="sd">"""Constructs a partition from an iterable of indexed relations.</span>
+
+<span class="sd">        Relations are processed in input order and accepted when their pattern</span>
+<span class="sd">        tuples can be combined with the accumulated tuples without conflict or</span>
+<span class="sd">        redundancy. Excluded relations are retained separately as incompatible</span>
+<span class="sd">        data.</span>
+
+<span class="sd">        The directives of accepted relations determine the overarching directive</span>
+<span class="sd">        and whether the partition is marked as roundtrippable.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            relations: Indexed relations to combine into the partition.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            EmptyPartitionError: If `relations` contains no elements.</span>
+<span class="sd">            IncompletePartitionError: If no intermediate or scheme pattern tuple</span>
+<span class="sd">                can be formed.</span>
+<span class="sd">            ContradictoryPartitionError: If accepted relations include both</span>
+<span class="sd">                forward and reverse directives.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">_relations</span> <span class="o">:=</span> <span class="nb">list</span><span class="p">(</span><span class="n">relations</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="n">EmptyPartitionError</span><span class="p">(</span><span class="s1">'empty sequence of "IndexedRelation" instance'</span><span class="p">)</span>
+
+        <span class="n">reduced_intermediate_pattern_tuple</span><span class="p">:</span> <span class="n">PatternTuple</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">reduced_scheme_pattern_tuple</span><span class="p">:</span> <span class="n">PatternTuple</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">union</span> <span class="o">=</span> <span class="n">PatternTuple</span><span class="o">.</span><span class="n">union</span>
+
+        <span class="n">valid_indexes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">invalid_indexes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">append_valid_index</span> <span class="o">=</span> <span class="n">valid_indexes</span><span class="o">.</span><span class="n">append</span>
+        <span class="n">append_invalid_index</span> <span class="o">=</span> <span class="n">invalid_indexes</span><span class="o">.</span><span class="n">append</span>
+
+        <span class="n">directives</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="n">SchemeDirective</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="n">add_directive</span> <span class="o">=</span> <span class="n">directives</span><span class="o">.</span><span class="n">add</span>
+
+        <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">indexed_relation</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">_relations</span><span class="p">):</span>
+            <span class="n">relation</span> <span class="o">=</span> <span class="n">indexed_relation</span><span class="o">.</span><span class="n">relation</span>
+            <span class="n">intermediate_pattern_tuple</span> <span class="o">=</span> <span class="n">relation</span><span class="o">.</span><span class="n">intermediate_pattern_tuple</span>
+            <span class="n">scheme_pattern_tuple</span> <span class="o">=</span> <span class="n">relation</span><span class="o">.</span><span class="n">scheme_pattern_tuple</span>
+
+            <span class="k">if</span> <span class="p">(</span>
+                <span class="n">reduced_intermediate_pattern_tuple</span> <span class="ow">is</span> <span class="kc">None</span>
+                <span class="ow">or</span> <span class="n">reduced_scheme_pattern_tuple</span> <span class="ow">is</span> <span class="kc">None</span>
+            <span class="p">):</span>
+                <span class="n">reduced_intermediate_pattern_tuple</span> <span class="o">=</span> <span class="n">intermediate_pattern_tuple</span>
+                <span class="n">reduced_scheme_pattern_tuple</span> <span class="o">=</span> <span class="n">scheme_pattern_tuple</span>
+                <span class="n">append_valid_index</span><span class="p">(</span><span class="n">idx</span><span class="p">)</span>
+                <span class="n">add_directive</span><span class="p">(</span><span class="n">relation</span><span class="o">.</span><span class="n">directive</span><span class="p">)</span>
+                <span class="k">continue</span>
+
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">new_intermediate_pattern_tuple</span> <span class="o">=</span> <span class="n">union</span><span class="p">(</span>
+                    <span class="n">reduced_intermediate_pattern_tuple</span><span class="p">,</span>
+                    <span class="n">intermediate_pattern_tuple</span><span class="p">,</span>
+                <span class="p">)</span>
+                <span class="n">new_scheme_pattern_tuple</span> <span class="o">=</span> <span class="n">union</span><span class="p">(</span>
+                    <span class="n">reduced_scheme_pattern_tuple</span><span class="p">,</span>
+                    <span class="n">scheme_pattern_tuple</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+                <span class="n">append_invalid_index</span><span class="p">(</span><span class="n">idx</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">if</span> <span class="p">(</span>
+                    <span class="n">reduced_intermediate_pattern_tuple</span> <span class="o">==</span> <span class="n">new_intermediate_pattern_tuple</span>
+                    <span class="ow">or</span> <span class="n">reduced_scheme_pattern_tuple</span> <span class="o">==</span> <span class="n">new_scheme_pattern_tuple</span>
+                <span class="p">):</span>
+                    <span class="n">append_invalid_index</span><span class="p">(</span><span class="n">idx</span><span class="p">)</span>
+                    <span class="k">continue</span>
+
+                <span class="n">reduced_intermediate_pattern_tuple</span> <span class="o">=</span> <span class="n">new_intermediate_pattern_tuple</span>
+                <span class="n">reduced_scheme_pattern_tuple</span> <span class="o">=</span> <span class="n">new_scheme_pattern_tuple</span>
+                <span class="n">append_valid_index</span><span class="p">(</span><span class="n">idx</span><span class="p">)</span>
+                <span class="n">add_directive</span><span class="p">(</span><span class="n">relation</span><span class="o">.</span><span class="n">directive</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">reduced_intermediate_pattern_tuple</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">UnformablePartitionError</span><span class="p">(</span>
+                <span class="s2">"data cannot form an intermediate pattern tuple"</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">reduced_scheme_pattern_tuple</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">UnformablePartitionError</span><span class="p">(</span>
+                <span class="s2">"data cannot form a scheme pattern tuple"</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">FORWARD</span> <span class="ow">in</span> <span class="n">directives</span> <span class="ow">and</span> <span class="n">REVERSE</span> <span class="ow">in</span> <span class="n">directives</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ContradictoryPartitionError</span><span class="p">(</span>
+                <span class="s2">"incompatible directives: "</span>
+                <span class="o">+</span> <span class="sa">f</span><span class="s2">"FORWARD (</span><span class="si">{</span><span class="n">FORWARD</span><span class="o">.</span><span class="n">value</span><span class="si">!r}</span><span class="s2">) and REVERSE (</span><span class="si">{</span><span class="n">REVERSE</span><span class="o">.</span><span class="n">value</span><span class="si">!r}</span><span class="s2">) "</span>
+                <span class="o">+</span> <span class="s2">"cannot coexist in the same partition"</span>
+            <span class="p">)</span>
+        <span class="k">elif</span> <span class="n">FORWARD</span> <span class="ow">in</span> <span class="n">directives</span><span class="p">:</span>
+            <span class="n">_overarching_directive</span> <span class="o">=</span> <span class="n">FORWARD</span>
+        <span class="k">elif</span> <span class="n">REVERSE</span> <span class="ow">in</span> <span class="n">directives</span><span class="p">:</span>
+            <span class="n">_overarching_directive</span> <span class="o">=</span> <span class="n">REVERSE</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">_overarching_directive</span> <span class="o">=</span> <span class="n">BIDIRECTIONAL</span>
+
+        <span class="n">_is_roundtrippable</span> <span class="o">=</span> <span class="n">BIDIRECTIONAL</span> <span class="ow">in</span> <span class="n">directives</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">IndexedRelation</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
+            <span class="n">_relations</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="n">valid_indexes</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_incompatible_data</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">IndexedRelation</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
+            <span class="n">_relations</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="n">invalid_indexes</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_overarching_directive</span><span class="p">:</span> <span class="n">SchemeDirective</span> <span class="o">=</span> <span class="n">_overarching_directive</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_is_roundtrippable</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">_is_roundtrippable</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_reduced_intermediate_pattern_tuple</span><span class="p">:</span> <span class="n">PatternTuple</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">reduced_intermediate_pattern_tuple</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_reduced_scheme_pattern_tuple</span><span class="p">:</span> <span class="n">PatternTuple</span> <span class="o">=</span> <span class="n">reduced_scheme_pattern_tuple</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">IndexedRelation</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Iterates over the accepted relations in input order."""</span>
+        <span class="k">return</span> <span class="nb">iter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Returns the number of accepted relations."""</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IndexedRelation</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Returns an accepted relation at the specified index.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            index: Zero-based index into the accepted relations.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            The indexed relation at `index`.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            IndexError: If `index` is out of range.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">data</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">IndexedRelation</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Gets the accepted relations in input order."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">incompatible_data</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">IndexedRelation</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Gets the relations excluded during partition construction.</span>
+
+<span class="sd">        These relations either conflict with the accumulated pattern tuples or</span>
+<span class="sd">        fail to add new information at the point where they are processed.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_incompatible_data</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">overarching_directive</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SchemeDirective</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Gets the directive derived from the accepted relations.</span>
+
+<span class="sd">        Returns `FORWARD` if any accepted relation is forward-directed,</span>
+<span class="sd">        `REVERSE` if any is reverse-directed, and `BIDIRECTIONAL` otherwise.</span>
+<span class="sd">        A partition containing both forward and reverse directives cannot be</span>
+<span class="sd">        constructed successfully.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_overarching_directive</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_roundtrippable</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Indicates whether any accepted relation is bidirectional.</span>
+
+<span class="sd">        This property is true exactly when `BIDIRECTIONAL` occurs among the</span>
+<span class="sd">        directives of the accepted relations. It does not independently verify</span>
+<span class="sd">        that a conversion roundtrip succeeds.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_roundtrippable</span>
+
+    <span class="nd">@cached_property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">intermediate_pattern_tuples</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">PatternTuple</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Gets the intermediate pattern tuples of accepted relations.</span>
+
+<span class="sd">        The tuples are returned in the same order as their corresponding</span>
+<span class="sd">        accepted relations.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="p">[</span>
+            <span class="n">indexed_relation</span><span class="o">.</span><span class="n">relation</span><span class="o">.</span><span class="n">intermediate_pattern_tuple</span>
+            <span class="k">for</span> <span class="n">indexed_relation</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data</span>
+        <span class="p">]</span>
+
+    <span class="nd">@cached_property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">scheme_pattern_tuples</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">PatternTuple</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Gets the scheme pattern tuples of accepted relations.</span>
+
+<span class="sd">        The tuples are returned in the same order as their corresponding</span>
+<span class="sd">        accepted relations.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="p">[</span>
+            <span class="n">indexed_relation</span><span class="o">.</span><span class="n">relation</span><span class="o">.</span><span class="n">scheme_pattern_tuple</span>
+            <span class="k">for</span> <span class="n">indexed_relation</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data</span>
+        <span class="p">]</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">reduced_intermediate_pattern_tuple</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PatternTuple</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Gets the combined intermediate pattern tuple.</span>
+
+<span class="sd">        The tuple represents the constraints accumulated from accepted relations</span>
+<span class="sd">        and may contain unfilled slots if the partition is incomplete.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reduced_intermediate_pattern_tuple</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">reduced_scheme_pattern_tuple</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PatternTuple</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Gets the combined scheme pattern tuple.</span>
+
+<span class="sd">        The tuple represents the constraints accumulated from accepted relations</span>
+<span class="sd">        and may contain unfilled slots if the partition is incomplete.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_reduced_scheme_pattern_tuple</span>
+
+    <span class="nd">@cached_property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_complete</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Indicates whether both reduced pattern tuples are complete."""</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">reduced_intermediate_pattern_tuple</span><span class="o">.</span><span class="n">is_complete</span>
+            <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">reduced_scheme_pattern_tuple</span><span class="o">.</span><span class="n">is_complete</span>
+        <span class="p">)</span>
+
+<div class="viewcode-block" id="RelationPartition.forward_equal">
+<a class="viewcode-back" href="../../../../yumcha.domain.primitives.html#yumcha.domain.primitives.relation_partition.RelationPartition.forward_equal">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward_equal</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">RelationPartition</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Checks whether every scheme tuple in this partition occurs in another.</span>
+
+<span class="sd">        The comparison uses the scheme pattern tuples of accepted relations.</span>
+<span class="sd">        It does not require every tuple in `other` to occur in this partition.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            other: The partition against which to compare scheme pattern tuples.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            `True` if every scheme pattern tuple in this partition has a match</span>
+<span class="sd">            in `other`; otherwise, `False`.</span>
+<span class="sd">        """</span>
+        <span class="k">for</span> <span class="n">self_indexed_relation</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">:</span>
+            <span class="n">self_pattern_tuple</span> <span class="o">=</span> <span class="n">self_indexed_relation</span><span class="o">.</span><span class="n">relation</span><span class="o">.</span><span class="n">scheme_pattern_tuple</span>
+
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span>
+                <span class="n">self_pattern_tuple</span>
+                <span class="o">==</span> <span class="n">other_indexed_relation</span><span class="o">.</span><span class="n">relation</span><span class="o">.</span><span class="n">scheme_pattern_tuple</span>
+                <span class="k">for</span> <span class="n">other_indexed_relation</span> <span class="ow">in</span> <span class="n">other</span><span class="o">.</span><span class="n">_data</span>
+            <span class="p">):</span>
+                <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="k">return</span> <span class="kc">True</span></div>
+
+
+<div class="viewcode-block" id="RelationPartition.reverse_equal">
+<a class="viewcode-back" href="../../../../yumcha.domain.primitives.html#yumcha.domain.primitives.relation_partition.RelationPartition.reverse_equal">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">reverse_equal</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">RelationPartition</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Checks whether every intermediate tuple in this partition occurs in another.</span>
+
+<span class="sd">        The comparison uses the intermediate pattern tuples of accepted relations.</span>
+<span class="sd">        It does not require every tuple in `other` to occur in this partition.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            other: The partition against which to compare intermediate pattern tuples.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            `True` if every intermediate pattern tuple in this partition has a</span>
+<span class="sd">            match in `other`; otherwise, `False`.</span>
+<span class="sd">        """</span>
+        <span class="k">for</span> <span class="n">self_indexed_relation</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">:</span>
+            <span class="n">self_pattern_tuple</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">self_indexed_relation</span><span class="o">.</span><span class="n">relation</span><span class="o">.</span><span class="n">intermediate_pattern_tuple</span>
+            <span class="p">)</span>
+
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span>
+                <span class="n">self_pattern_tuple</span>
+                <span class="o">==</span> <span class="n">other_indexed_relation</span><span class="o">.</span><span class="n">relation</span><span class="o">.</span><span class="n">intermediate_pattern_tuple</span>
+                <span class="k">for</span> <span class="n">other_indexed_relation</span> <span class="ow">in</span> <span class="n">other</span><span class="o">.</span><span class="n">_data</span>
+            <span class="p">):</span>
+                <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="k">return</span> <span class="kc">True</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="CompleteRelationPartition">
+<a class="viewcode-back" href="../../../../yumcha.domain.primitives.html#yumcha.domain.primitives.relation_partition.CompleteRelationPartition">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">CompleteRelationPartition</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Describes a relation partition whose reduced tuples are complete.</span>
+
+<span class="sd">    Implementations expose the accepted and excluded relations, the</span>
+<span class="sd">    overarching directive, roundtrippability, and complete reduced</span>
+<span class="sd">    intermediate and scheme pattern tuples.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">IndexedRelation</span><span class="p">]:</span> <span class="o">...</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span> <span class="o">...</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">IndexedRelation</span><span class="p">:</span> <span class="o">...</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">data</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">IndexedRelation</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span> <span class="o">...</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">incompatible_data</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">IndexedRelation</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span> <span class="o">...</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">overarching_directive</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SchemeDirective</span><span class="p">:</span> <span class="o">...</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_roundtrippable</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span> <span class="o">...</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">reduced_intermediate_pattern_tuple</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CompletePatternTuple</span><span class="p">:</span> <span class="o">...</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">reduced_scheme_pattern_tuple</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CompletePatternTuple</span><span class="p">:</span> <span class="o">...</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_complete</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Literal</span><span class="p">[</span><span class="kc">True</span><span class="p">]:</span> <span class="o">...</span>
+
+<div class="viewcode-block" id="CompleteRelationPartition.forward_equal">
+<a class="viewcode-back" href="../../../../yumcha.domain.primitives.html#yumcha.domain.primitives.relation_partition.CompleteRelationPartition.forward_equal">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward_equal</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">CompleteRelationPartition</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span> <span class="o">...</span></div>
+
+<div class="viewcode-block" id="CompleteRelationPartition.reverse_equal">
+<a class="viewcode-back" href="../../../../yumcha.domain.primitives.html#yumcha.domain.primitives.relation_partition.CompleteRelationPartition.reverse_equal">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">reverse_equal</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">CompleteRelationPartition</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span> <span class="o">...</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="is_complete_partition">
+<a class="viewcode-back" href="../../../../yumcha.domain.primitives.html#yumcha.domain.primitives.relation_partition.is_complete_partition">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">is_complete_partition</span><span class="p">(</span>
+    <span class="n">relation_partition</span><span class="p">:</span> <span class="n">RelationPartition</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TypeGuard</span><span class="p">[</span><span class="n">CompleteRelationPartition</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Checks whether a partition's reduced pattern tuples are both complete.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        relation_partition: The partition to check.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        `True` if both reduced pattern tuples are complete; otherwise, `False`.</span>
+<span class="sd">        When true, narrows the type to `CompleteRelationPartition`.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">relation_partition</span><span class="o">.</span><span class="n">is_complete</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, tommycs127.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

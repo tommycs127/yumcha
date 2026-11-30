@@ -1,0 +1,307 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>yumcha.core.cluster_canonicalizer package &mdash; yumcha  documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/sphinx_autodoc_typehints.css?v=057ac668" />
+      <link rel="stylesheet" type="text/css" href="_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/dark_mode_js/default_dark.js?v=fd565c74"></script>
+      <script src="_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            yumcha
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="modules.html">yumcha</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">yumcha</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">yumcha.core.cluster_canonicalizer package</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/yumcha.core.cluster_canonicalizer.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="yumcha-core-cluster-canonicalizer-package">
+<h1>yumcha.core.cluster_canonicalizer package<a class="headerlink" href="#yumcha-core-cluster-canonicalizer-package" title="Link to this heading"></a></h1>
+<section id="submodules">
+<h2>Submodules<a class="headerlink" href="#submodules" title="Link to this heading"></a></h2>
+</section>
+<section id="module-yumcha.core.cluster_canonicalizer.helpers">
+<span id="yumcha-core-cluster-canonicalizer-helpers-module"></span><h2>yumcha.core.cluster_canonicalizer.helpers module<a class="headerlink" href="#module-yumcha.core.cluster_canonicalizer.helpers" title="Link to this heading"></a></h2>
+<p>Helper utilities for Unicode grapheme cluster splitting and key conversion.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="yumcha.core.cluster_canonicalizer.helpers.split_clusters">
+<span class="sig-prename descclassname"><span class="pre">yumcha.core.cluster_canonicalizer.helpers.</span></span><span class="sig-name descname"><span class="pre">split_clusters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text_nfd</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/core/cluster_canonicalizer/helpers.html#split_clusters"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.core.cluster_canonicalizer.helpers.split_clusters" title="Link to this definition"></a></dt>
+<dd><p>Split an NFD-normalized string into grapheme clusters.</p>
+<p>Starts a new cluster whenever a character has combining class <cite>0</cite>
+(<cite>unicodedata.combining(char) == 0</cite>) and appends subsequent non-zero
+combining characters to the active cluster. Leading combining marks at the
+start of <cite>text_nfd</cite> are grouped together until a base character appears.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>text_nfd</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – String normalized in NFD form.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>, <code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuple of cluster strings extracted from <cite>text_nfd</cite>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="yumcha.core.cluster_canonicalizer.helpers.to_cluster_key">
+<span class="sig-prename descclassname"><span class="pre">yumcha.core.cluster_canonicalizer.helpers.</span></span><span class="sig-name descname"><span class="pre">to_cluster_key</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">char</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/core/cluster_canonicalizer/helpers.html#to_cluster_key"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.core.cluster_canonicalizer.helpers.to_cluster_key" title="Link to this definition"></a></dt>
+<dd><p>Convert a cluster string into a canonical <cite>ClusterKey</cite> when valid.</p>
+<p>Extracts <cite>char[0]</cite> as the base character and sorts remaining combining
+characters into a tuple so equivalent mark sets map to the same key.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>char</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Cluster string starting with a base character followed by zero or
+more combining marks.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#yumcha.core.cluster_canonicalizer.models.ClusterKey" title="yumcha.core.cluster_canonicalizer.models.ClusterKey"><code class="xref py py-class docutils literal notranslate"><span class="pre">ClusterKey</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></span></span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><cite>ClusterKey(base, marks)</cite> with lexicographically sorted combining
+characters, or <cite>None</cite> if <cite>char</cite> is empty or starts with a combining
+mark.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-yumcha.core.cluster_canonicalizer.models">
+<span id="yumcha-core-cluster-canonicalizer-models-module"></span><h2>yumcha.core.cluster_canonicalizer.models module<a class="headerlink" href="#module-yumcha.core.cluster_canonicalizer.models" title="Link to this heading"></a></h2>
+<p>Data models for Unicode grapheme cluster canonicalization keys.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="yumcha.core.cluster_canonicalizer.models.ClusterKey">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">yumcha.core.cluster_canonicalizer.models.</span></span><span class="sig-name descname"><span class="pre">ClusterKey</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">base</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">marks</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/core/cluster_canonicalizer/models.html#ClusterKey"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.core.cluster_canonicalizer.models.ClusterKey" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">NamedTuple</span></code></p>
+<p>Order-invariant key representing a base character and its combining marks.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="yumcha.core.cluster_canonicalizer.models.ClusterKey.base">
+<span class="sig-name descname"><span class="pre">base</span></span><a class="headerlink" href="#yumcha.core.cluster_canonicalizer.models.ClusterKey.base" title="Link to this definition"></a></dt>
+<dd><p>Base character of the grapheme cluster.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="yumcha.core.cluster_canonicalizer.models.ClusterKey.marks">
+<span class="sig-name descname"><span class="pre">marks</span></span><a class="headerlink" href="#yumcha.core.cluster_canonicalizer.models.ClusterKey.marks" title="Link to this definition"></a></dt>
+<dd><p>Tuple of combining characters associated with <cite>base</cite>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>, <code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>base</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>)</p></li>
+<li><p><strong>marks</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>, <code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code>]</span>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="id0">
+<span class="sig-name descname"><span class="pre">base</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#id0" title="Link to this definition"></a></dt>
+<dd><p>Alias for field number 0</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="id1">
+<span class="sig-name descname"><span class="pre">marks</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#id1" title="Link to this definition"></a></dt>
+<dd><p>Alias for field number 1</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-yumcha.core.cluster_canonicalizer">
+<span id="module-contents"></span><h2>Module contents<a class="headerlink" href="#module-yumcha.core.cluster_canonicalizer" title="Link to this heading"></a></h2>
+<p>Unicode grapheme cluster canonicalizer for combining mark ordering.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="yumcha.core.cluster_canonicalizer.ClusterCanonicalizer">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">yumcha.core.cluster_canonicalizer.</span></span><span class="sig-name descname"><span class="pre">ClusterCanonicalizer</span></span><a class="reference internal" href="_modules/yumcha/core/cluster_canonicalizer.html#ClusterCanonicalizer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.core.cluster_canonicalizer.ClusterCanonicalizer" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Learn combining mark orderings and canonicalize grapheme clusters.</p>
+<p>Extracts cluster orderings from character sets, records minimum mark
+positional ranks, and reorders combining marks within clusters using exact
+cluster lookups first and fallback mark-rank sorting second.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="yumcha.core.cluster_canonicalizer.ClusterCanonicalizer.canonicalize">
+<span class="sig-name descname"><span class="pre">canonicalize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">string</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/core/cluster_canonicalizer.html#ClusterCanonicalizer.canonicalize"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.core.cluster_canonicalizer.ClusterCanonicalizer.canonicalize" title="Link to this definition"></a></dt>
+<dd><p>Normalize <cite>string</cite> to NFD and reorder combining marks canonically.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>string</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Input string to canonicalize.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>NFD string with combining marks in each cluster reordered according
+to learned rules.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="yumcha.core.cluster_canonicalizer.ClusterCanonicalizer.canonicalize_from_nfd">
+<span class="sig-name descname"><span class="pre">canonicalize_from_nfd</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text_nfd</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/core/cluster_canonicalizer.html#ClusterCanonicalizer.canonicalize_from_nfd"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.core.cluster_canonicalizer.ClusterCanonicalizer.canonicalize_from_nfd" title="Link to this definition"></a></dt>
+<dd><p>Reorder combining marks across all clusters in an NFD string.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>text_nfd</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Input string already in NFD form.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>String with each cluster reordered according to learned rules.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="yumcha.core.cluster_canonicalizer.ClusterCanonicalizer.cluster_map">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cluster_map</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">MappingProxyType</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#yumcha.core.cluster_canonicalizer.models.ClusterKey" title="yumcha.core.cluster_canonicalizer.models.ClusterKey"><span class="pre">ClusterKey</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#yumcha.core.cluster_canonicalizer.ClusterCanonicalizer.cluster_map" title="Link to this definition"></a></dt>
+<dd><p>Return a read-only view of learned cluster keys to cluster strings.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="yumcha.core.cluster_canonicalizer.ClusterCanonicalizer.learn">
+<span class="sig-name descname"><span class="pre">learn</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">charsets</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/core/cluster_canonicalizer.html#ClusterCanonicalizer.learn"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.core.cluster_canonicalizer.ClusterCanonicalizer.learn" title="Link to this definition"></a></dt>
+<dd><p>Normalize character sets to NFD and learn cluster and mark orderings.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>charsets</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]]</span>) – Iterable of character sets containing input strings.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If a cluster key maps to conflicting cluster strings.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><span class="highlight sphinx_autodoc_typehints-value"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></span></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="yumcha.core.cluster_canonicalizer.ClusterCanonicalizer.learn_from_nfd">
+<span class="sig-name descname"><span class="pre">learn_from_nfd</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">charsets_nfd</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/core/cluster_canonicalizer.html#ClusterCanonicalizer.learn_from_nfd"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.core.cluster_canonicalizer.ClusterCanonicalizer.learn_from_nfd" title="Link to this definition"></a></dt>
+<dd><p>Learn cluster orderings and mark ranks from NFD-normalized charsets.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>charsets_nfd</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>]]</span>) – Iterable of character sets already normalized to NFD.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If a cluster key maps to conflicting cluster strings.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><span class="highlight sphinx_autodoc_typehints-value"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></span></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="yumcha.core.cluster_canonicalizer.ClusterCanonicalizer.mark_rank">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">mark_rank</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">MappingProxyType</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#yumcha.core.cluster_canonicalizer.ClusterCanonicalizer.mark_rank" title="Link to this definition"></a></dt>
+<dd><p>Return a read-only view of minimum positional ranks per mark.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, tommycs127.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

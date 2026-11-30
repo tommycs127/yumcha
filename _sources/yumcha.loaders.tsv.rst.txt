@@ -1,0 +1,29 @@
+yumcha.loaders.tsv package
+==========================
+
+Subpackages
+-----------
+
+.. toctree::
+   :maxdepth: 4
+
+   yumcha.loaders.tsv.parsers
+
+Submodules
+----------
+
+yumcha.loaders.tsv.reader module
+--------------------------------
+
+.. automodule:: yumcha.loaders.tsv.reader
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+Module contents
+---------------
+
+.. automodule:: yumcha.loaders.tsv
+   :members:
+   :show-inheritance:
+   :undoc-members:

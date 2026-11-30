@@ -1,0 +1,21 @@
+yumcha.domain.builders.precomputation package
+=============================================
+
+Submodules
+----------
+
+yumcha.domain.builders.precomputation.protocols module
+------------------------------------------------------
+
+.. automodule:: yumcha.domain.builders.precomputation.protocols
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+Module contents
+---------------
+
+.. automodule:: yumcha.domain.builders.precomputation
+   :members:
+   :show-inheritance:
+   :undoc-members:

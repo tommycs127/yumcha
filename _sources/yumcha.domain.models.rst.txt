@@ -1,0 +1,29 @@
+yumcha.domain.models package
+============================
+
+Submodules
+----------
+
+yumcha.domain.models.phonology module
+-------------------------------------
+
+.. automodule:: yumcha.domain.models.phonology
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+yumcha.domain.models.scheme module
+----------------------------------
+
+.. automodule:: yumcha.domain.models.scheme
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+Module contents
+---------------
+
+.. automodule:: yumcha.domain.models
+   :members:
+   :show-inheritance:
+   :undoc-members:

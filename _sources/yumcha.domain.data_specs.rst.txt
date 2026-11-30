@@ -1,0 +1,29 @@
+yumcha.domain.data\_specs package
+=================================
+
+Submodules
+----------
+
+yumcha.domain.data\_specs.phonology module
+------------------------------------------
+
+.. automodule:: yumcha.domain.data_specs.phonology
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+yumcha.domain.data\_specs.scheme module
+---------------------------------------
+
+.. automodule:: yumcha.domain.data_specs.scheme
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+Module contents
+---------------
+
+.. automodule:: yumcha.domain.data_specs
+   :members:
+   :show-inheritance:
+   :undoc-members:

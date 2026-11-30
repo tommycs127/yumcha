@@ -1,0 +1,10 @@
+yumcha.core.tokenizer package
+=============================
+
+Module contents
+---------------
+
+.. automodule:: yumcha.core.tokenizer
+   :members:
+   :show-inheritance:
+   :undoc-members:

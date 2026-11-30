@@ -1,0 +1,10 @@
+yumcha.core.relation\_indexer package
+=====================================
+
+Module contents
+---------------
+
+.. automodule:: yumcha.core.relation_indexer
+   :members:
+   :show-inheritance:
+   :undoc-members:

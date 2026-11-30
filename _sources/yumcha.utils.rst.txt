@@ -1,0 +1,55 @@
+yumcha.utils namespace
+======================
+
+.. py:module:: yumcha.utils
+
+Submodules
+----------
+
+yumcha.utils.bit module
+-----------------------
+
+.. automodule:: yumcha.utils.bit
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+yumcha.utils.collections module
+-------------------------------
+
+.. automodule:: yumcha.utils.collections
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+yumcha.utils.format module
+--------------------------
+
+.. automodule:: yumcha.utils.format
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+yumcha.utils.partition module
+-----------------------------
+
+.. automodule:: yumcha.utils.partition
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+yumcha.utils.progress\_bar module
+---------------------------------
+
+.. automodule:: yumcha.utils.progress_bar
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+yumcha.utils.text module
+------------------------
+
+.. automodule:: yumcha.utils.text
+   :members:
+   :show-inheritance:
+   :undoc-members:

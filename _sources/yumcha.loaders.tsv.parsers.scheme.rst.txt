@@ -1,0 +1,29 @@
+yumcha.loaders.tsv.parsers.scheme package
+=========================================
+
+Submodules
+----------
+
+yumcha.loaders.tsv.parsers.scheme.data module
+---------------------------------------------
+
+.. automodule:: yumcha.loaders.tsv.parsers.scheme.data
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+yumcha.loaders.tsv.parsers.scheme.headers module
+------------------------------------------------
+
+.. automodule:: yumcha.loaders.tsv.parsers.scheme.headers
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+Module contents
+---------------
+
+.. automodule:: yumcha.loaders.tsv.parsers.scheme
+   :members:
+   :show-inheritance:
+   :undoc-members:

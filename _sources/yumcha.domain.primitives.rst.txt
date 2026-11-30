@@ -1,0 +1,87 @@
+yumcha.domain.primitives namespace
+==================================
+
+.. py:module:: yumcha.domain.primitives
+
+Subpackages
+-----------
+
+.. toctree::
+   :maxdepth: 4
+
+   yumcha.domain.primitives.directives
+
+Submodules
+----------
+
+yumcha.domain.primitives.indexed\_relation module
+-------------------------------------------------
+
+.. automodule:: yumcha.domain.primitives.indexed_relation
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+yumcha.domain.primitives.negative\_pattern\_tuple module
+--------------------------------------------------------
+
+.. automodule:: yumcha.domain.primitives.negative_pattern_tuple
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+yumcha.domain.primitives.pattern module
+---------------------------------------
+
+.. automodule:: yumcha.domain.primitives.pattern
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+yumcha.domain.primitives.pattern\_tuple module
+----------------------------------------------
+
+.. automodule:: yumcha.domain.primitives.pattern_tuple
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+yumcha.domain.primitives.relation module
+----------------------------------------
+
+.. automodule:: yumcha.domain.primitives.relation
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+yumcha.domain.primitives.relation\_partition module
+---------------------------------------------------
+
+.. automodule:: yumcha.domain.primitives.relation_partition
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+yumcha.domain.primitives.relations module
+-----------------------------------------
+
+.. automodule:: yumcha.domain.primitives.relations
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+yumcha.domain.primitives.representation module
+----------------------------------------------
+
+.. automodule:: yumcha.domain.primitives.representation
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+yumcha.domain.primitives.result module
+--------------------------------------
+
+.. automodule:: yumcha.domain.primitives.result
+   :members:
+   :show-inheritance:
+   :undoc-members:

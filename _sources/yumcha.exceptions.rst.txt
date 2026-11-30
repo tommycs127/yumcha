@@ -1,0 +1,18 @@
+yumcha.exceptions package
+=========================
+
+Subpackages
+-----------
+
+.. toctree::
+   :maxdepth: 4
+
+   yumcha.exceptions.helpers
+
+Module contents
+---------------
+
+.. automodule:: yumcha.exceptions
+   :members:
+   :show-inheritance:
+   :undoc-members:

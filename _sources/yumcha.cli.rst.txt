@@ -1,0 +1,37 @@
+yumcha.cli package
+==================
+
+Subpackages
+-----------
+
+.. toctree::
+   :maxdepth: 4
+
+   yumcha.cli.commands
+
+Submodules
+----------
+
+yumcha.cli.common module
+------------------------
+
+.. automodule:: yumcha.cli.common
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+yumcha.cli.parser module
+------------------------
+
+.. automodule:: yumcha.cli.parser
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+Module contents
+---------------
+
+.. automodule:: yumcha.cli
+   :members:
+   :show-inheritance:
+   :undoc-members:

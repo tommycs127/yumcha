@@ -1,0 +1,221 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>yumcha.exceptions.helpers.no_match_error &mdash; yumcha  documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/dark_mode_js/default_dark.js?v=fd565c74"></script>
+      <script src="../../../../_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            yumcha
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../modules.html">yumcha</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">yumcha</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+          <li class="breadcrumb-item"><a href="../../exceptions.html">yumcha.exceptions</a></li>
+      <li class="breadcrumb-item active">yumcha.exceptions.helpers.no_match_error</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for yumcha.exceptions.helpers.no_match_error</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Helpers for building "Did you mean" suggestions and `NoMatchError` instances."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">...utils.bit</span><span class="w"> </span><span class="kn">import</span> <span class="n">iterate_bits</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">...utils.format</span><span class="w"> </span><span class="kn">import</span> <span class="n">format_list</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..</span><span class="w"> </span><span class="kn">import</span> <span class="n">NoMatchError</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">...domain.primitives.negative_pattern_tuple</span><span class="w"> </span><span class="kn">import</span> <span class="n">NegativePatternTuple</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">...domain.primitives.pattern_tuple</span><span class="w"> </span><span class="kn">import</span> <span class="n">PatternTuple</span>
+
+
+<div class="viewcode-block" id="get_suggestions">
+<a class="viewcode-back" href="../../../../yumcha.exceptions.helpers.html#yumcha.exceptions.helpers.no_match_error.get_suggestions">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_suggestions</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">suggestion_indexes_map</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">PatternTuple</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+    <span class="n">implicit_negation_sequences</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">NegativePatternTuple</span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">PatternTuple</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Collect deduplicated candidate suggestions from implicit negation bitmasks.</span>
+
+<span class="sd">    Iterates over each candidate pattern tuple and its set bit indexes,</span>
+<span class="sd">    generating suggestions from the corresponding `NegativePatternTuple` entries</span>
+<span class="sd">    while preserving first-seen order.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        suggestion_indexes_map: Mapping from candidate `PatternTuple` keys to</span>
+<span class="sd">            bitmasks of matching `implicit_negation_sequences` indexes.</span>
+<span class="sd">        implicit_negation_sequences: Sequence of `NegativePatternTuple` objects</span>
+<span class="sd">            capable of producing replacement suggestions.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Deduplicated list of suggested `PatternTuple` instances in discovery</span>
+<span class="sd">        order.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">suggestion_indexes_map</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[]</span>
+
+    <span class="n">suggestions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">PatternTuple</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">suggestion</span>
+        <span class="k">for</span> <span class="n">suggestion_key</span><span class="p">,</span> <span class="n">suggestion_indexes</span> <span class="ow">in</span> <span class="n">suggestion_indexes_map</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="n">iterate_bits</span><span class="p">(</span><span class="n">suggestion_indexes</span><span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">suggestion</span> <span class="o">:=</span> <span class="n">implicit_negation_sequences</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">suggest</span><span class="p">(</span><span class="n">suggestion_key</span><span class="p">))</span>
+        <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+    <span class="p">]</span>
+
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">suggestions</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="get_formatted_suggestions">
+<a class="viewcode-back" href="../../../../yumcha.exceptions.helpers.html#yumcha.exceptions.helpers.no_match_error.get_formatted_suggestions">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_formatted_suggestions</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">suggestion_indexes_map</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">PatternTuple</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+    <span class="n">implicit_negation_sequences</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">NegativePatternTuple</span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Format candidate suggestions as a comma-separated string.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        suggestion_indexes_map: Mapping from candidate `PatternTuple` keys to</span>
+<span class="sd">            bitmasks of matching `implicit_negation_sequences` indexes.</span>
+<span class="sd">        implicit_negation_sequences: Sequence of `NegativePatternTuple` objects</span>
+<span class="sd">            used to generate suggestions.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Comma-separated `repr` strings of suggested pattern representations, or</span>
+<span class="sd">        an empty string if no suggestions are generated.</span>
+<span class="sd">    """</span>
+    <span class="n">suggestions</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">suggestion</span><span class="o">.</span><span class="n">to_string</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">suggestion</span> <span class="ow">in</span> <span class="n">get_suggestions</span><span class="p">(</span>
+            <span class="n">suggestion_indexes_map</span><span class="o">=</span><span class="n">suggestion_indexes_map</span><span class="p">,</span>
+            <span class="n">implicit_negation_sequences</span><span class="o">=</span><span class="n">implicit_negation_sequences</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="p">]</span>
+    <span class="k">return</span> <span class="n">format_list</span><span class="p">(</span><span class="n">suggestions</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="build_no_match_error">
+<a class="viewcode-back" href="../../../../yumcha.exceptions.helpers.html#yumcha.exceptions.helpers.no_match_error.build_no_match_error">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">build_no_match_error</span><span class="p">(</span>
+    <span class="n">string</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">suggestion_indexes_map</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">PatternTuple</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+    <span class="n">implicit_negation_sequences</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">NegativePatternTuple</span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NoMatchError</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Construct a `NoMatchError` with optional "Did you mean" suggestions.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        string: Input string that failed to match.</span>
+<span class="sd">        suggestion_indexes_map: Mapping from candidate `PatternTuple` keys to</span>
+<span class="sd">            bitmasks of matching `implicit_negation_sequences` indexes.</span>
+<span class="sd">        implicit_negation_sequences: Sequence of `NegativePatternTuple` objects</span>
+<span class="sd">            used to generate suggestions.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        A `NoMatchError` instance including formatted suggestions when available.</span>
+<span class="sd">    """</span>
+    <span class="n">message</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"no match found for string </span><span class="si">{</span><span class="n">string</span><span class="si">!r}</span><span class="s2">"</span>
+
+    <span class="k">if</span> <span class="n">formatted_suggestions</span> <span class="o">:=</span> <span class="n">get_formatted_suggestions</span><span class="p">(</span>
+        <span class="n">suggestion_indexes_map</span><span class="o">=</span><span class="n">suggestion_indexes_map</span><span class="p">,</span>
+        <span class="n">implicit_negation_sequences</span><span class="o">=</span><span class="n">implicit_negation_sequences</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="n">message</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">message</span><span class="si">}</span><span class="s2">. Did you mean: </span><span class="si">{</span><span class="n">formatted_suggestions</span><span class="si">}</span><span class="s2">?"</span>
+
+    <span class="k">return</span> <span class="n">NoMatchError</span><span class="p">(</span><span class="n">message</span><span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, tommycs127.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

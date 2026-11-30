@@ -1,0 +1,360 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>yumcha.loaders.tsv.parsers.scheme.headers &mdash; yumcha  documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+      <link rel="stylesheet" type="text/css" href="../../../../../../_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="../../../../../../_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+      <script src="../../../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../../../_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="../../../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../../../_static/dark_mode_js/default_dark.js?v=fd565c74"></script>
+      <script src="../../../../../../_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="../../../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../../../index.html" class="icon icon-home">
+            yumcha
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../../modules.html">yumcha</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../../../index.html">yumcha</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../../../index.html">Module code</a></li>
+          <li class="breadcrumb-item"><a href="../../../tsv.html">yumcha.loaders.tsv</a></li>
+          <li class="breadcrumb-item"><a href="../scheme.html">yumcha.loaders.tsv.parsers.scheme</a></li>
+      <li class="breadcrumb-item active">yumcha.loaders.tsv.parsers.scheme.headers</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for yumcha.loaders.tsv.parsers.scheme.headers</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Parser for scheme header rows into intermediate and scheme fields and partitions."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.....utils.format</span><span class="w"> </span><span class="kn">import</span> <span class="n">format_list</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.....utils.partition</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_inverted_partitions</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..regex</span><span class="w"> </span><span class="kn">import</span> <span class="n">SCHEME_HEADER_RE</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+
+
+<div class="viewcode-block" id="parse_first_row">
+<a class="viewcode-back" href="../../../../../../yumcha.loaders.tsv.parsers.scheme.html#yumcha.loaders.tsv.parsers.scheme.headers.parse_first_row">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">parse_first_row</span><span class="p">(</span>
+    <span class="n">first_row</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span>
+    <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="nb">list</span><span class="p">[</span><span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">]],</span>
+    <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="nb">list</span><span class="p">[</span><span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">]],</span>
+<span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Parse the first header row into intermediate and scheme fields and partitions.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        first_row: Header row where `first_row[0]` is the directive column cell</span>
+<span class="sd">            and remaining cells define intermediate and scheme fields.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Tuple of `(intermediate_fields, intermediate_index_partitions,</span>
+<span class="sd">        scheme_fields, scheme_index_partitions)`.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: If intermediate or scheme headers are missing or violate</span>
+<span class="sd">            naming, uniqueness, or partition coverage rules.</span>
+<span class="sd">    """</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">headers</span> <span class="o">=</span> <span class="n">first_row</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">first_row</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+    <span class="n">headers_split_index</span> <span class="o">=</span> <span class="n">_get_headers_split_index</span><span class="p">(</span><span class="n">headers</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">headers_split_index</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"invalid header layout: "</span>
+            <span class="o">+</span> <span class="s2">"must have at least one intermediate header cell "</span>
+            <span class="o">+</span> <span class="s2">"before scheme definitions begin"</span>
+        <span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">headers_split_index</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">headers</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"invalid header layout: at least one scheme field must be present "</span>
+            <span class="o">+</span> <span class="s2">"(e.g. 'initial=initial' at the first column of scheme headers)"</span>
+        <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">_parse_headers</span><span class="p">(</span><span class="n">headers</span><span class="p">,</span> <span class="n">headers_split_index</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_headers_split_index</span><span class="p">(</span><span class="n">headers</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Find the column index in `headers` where scheme field definitions begin.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        headers: Header cell strings following the directive column.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Zero-based index of the first scheme definition header, or</span>
+<span class="sd">        `len(headers)` if none match.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="nb">next</span><span class="p">(</span>
+        <span class="p">(</span>
+            <span class="n">idx</span>
+            <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">header</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">headers</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">SCHEME_HEADER_RE</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">header</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
+        <span class="p">),</span>
+        <span class="nb">len</span><span class="p">(</span><span class="n">headers</span><span class="p">),</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_parse_headers</span><span class="p">(</span>
+    <span class="n">headers</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="n">headers_split_index</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span>
+    <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="nb">list</span><span class="p">[</span><span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">]],</span>
+    <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="nb">list</span><span class="p">[</span><span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">]],</span>
+<span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Parse intermediate and scheme header slices and compute inverted partitions.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        headers: Header cell strings following the directive column.</span>
+<span class="sd">        headers_split_index: Index separating intermediate headers from scheme</span>
+<span class="sd">            headers.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Tuple of `(intermediate_fields, intermediate_index_partitions,</span>
+<span class="sd">        scheme_fields, scheme_index_partitions)`.</span>
+<span class="sd">    """</span>
+    <span class="n">intermediate_fields</span> <span class="o">=</span> <span class="n">_parse_intermediate_headers</span><span class="p">(</span><span class="n">headers</span><span class="p">[:</span><span class="n">headers_split_index</span><span class="p">])</span>
+    <span class="n">scheme_fields</span><span class="p">,</span> <span class="n">scheme_index_partitions</span> <span class="o">=</span> <span class="n">_parse_scheme_headers</span><span class="p">(</span>
+        <span class="n">headers</span><span class="p">[</span><span class="n">headers_split_index</span><span class="p">:],</span>
+        <span class="n">intermediate_fields</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">intermediate_index_partitions</span> <span class="o">=</span> <span class="n">get_inverted_partitions</span><span class="p">(</span><span class="n">scheme_index_partitions</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">intermediate_fields</span><span class="p">,</span>
+        <span class="n">intermediate_index_partitions</span><span class="p">,</span>
+        <span class="n">scheme_fields</span><span class="p">,</span>
+        <span class="n">scheme_index_partitions</span><span class="p">,</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_parse_intermediate_headers</span><span class="p">(</span><span class="n">intermediate_headers</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Validate and collect unique intermediate slot identifiers.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        intermediate_headers: Header cells for intermediate slots.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Ordered list of validated intermediate field identifiers.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: If a header is not a valid Python identifier or is</span>
+<span class="sd">            duplicated.</span>
+<span class="sd">    """</span>
+    <span class="n">intermediate_fields</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">seen_intermediate_fields</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+
+    <span class="k">for</span> <span class="n">slot</span><span class="p">,</span> <span class="n">intermediate_field</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">intermediate_headers</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">intermediate_field</span><span class="o">.</span><span class="n">isidentifier</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"intermediate field </span><span class="si">{</span><span class="n">intermediate_field</span><span class="si">!r}</span><span class="s2"> (slot </span><span class="si">{</span><span class="n">slot</span><span class="si">}</span><span class="s2">) "</span>
+                <span class="o">+</span> <span class="s2">"must be a valid identifier"</span>
+            <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">intermediate_field</span> <span class="ow">in</span> <span class="n">seen_intermediate_fields</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"duplicated intermediate field </span><span class="si">{</span><span class="n">intermediate_field</span><span class="si">}</span><span class="s2"> at slot </span><span class="si">{</span><span class="n">slot</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+
+        <span class="n">intermediate_fields</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">intermediate_field</span><span class="p">)</span>
+        <span class="n">seen_intermediate_fields</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">intermediate_field</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">intermediate_fields</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_parse_scheme_headers</span><span class="p">(</span>
+    <span class="n">scheme_headers</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="n">intermediate_fields</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span>
+    <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="nb">list</span><span class="p">[</span><span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">]],</span>
+<span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Parse scheme field definitions and their related intermediate slot indexes.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        scheme_headers: Header cells defining scheme fields and mappings.</span>
+<span class="sd">        intermediate_fields: Ordered intermediate field names used to resolve</span>
+<span class="sd">            slot indexes.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Tuple of `(scheme_fields, index_partitions)` where `index_partitions[i]`</span>
+<span class="sd">        holds intermediate slot indexes linked to `scheme_fields[i]`.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: If syntax is invalid, field names are empty or duplicated,</span>
+<span class="sd">            referenced intermediate fields do not exist, or any intermediate</span>
+<span class="sd">            field is omitted across all scheme definitions.</span>
+<span class="sd">    """</span>
+    <span class="n">scheme_fields</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">index_partitions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">seen_scheme_fields</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+
+    <span class="k">for</span> <span class="n">slot</span><span class="p">,</span> <span class="n">scheme_header</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">scheme_headers</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">scheme_header</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"="</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"scheme headers must only have one equal sign ('=')"</span><span class="p">)</span>
+
+        <span class="n">scheme_field</span><span class="p">,</span> <span class="n">related_intermediate_fields</span> <span class="o">=</span> <span class="n">scheme_header</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"="</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">scheme_field</span> <span class="o">=</span> <span class="n">scheme_field</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="n">related_intermediate_fields</span> <span class="o">=</span> <span class="n">related_intermediate_fields</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">scheme_field</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"empty scheme field at slot </span><span class="si">{</span><span class="n">slot</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">scheme_field</span> <span class="ow">in</span> <span class="n">seen_scheme_fields</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"duplicated scheme field </span><span class="si">{</span><span class="n">scheme_field</span><span class="si">}</span><span class="s2"> at slot </span><span class="si">{</span><span class="n">slot</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">related_intermediate_fields</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"scheme field </span><span class="si">{</span><span class="n">scheme_field</span><span class="si">!r}</span><span class="s2"> must specify "</span>
+                <span class="o">+</span> <span class="s2">"at least one intermediate field"</span>
+            <span class="p">)</span>
+
+        <span class="n">index_partition</span> <span class="o">=</span> <span class="n">_parse_scheme_field_index_partition</span><span class="p">(</span>
+            <span class="n">scheme_field</span><span class="p">,</span>
+            <span class="n">related_intermediate_fields</span><span class="p">,</span>
+            <span class="n">intermediate_fields</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="n">scheme_fields</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">scheme_field</span><span class="p">)</span>
+        <span class="n">index_partitions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">index_partition</span><span class="p">)</span>
+
+        <span class="n">seen_scheme_fields</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">scheme_field</span><span class="p">)</span>
+
+    <span class="n">required_indexes</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">intermediate_fields</span><span class="p">)))</span>
+    <span class="n">seen_indexes</span> <span class="o">=</span> <span class="p">{</span><span class="n">idx</span> <span class="k">for</span> <span class="n">indexes</span> <span class="ow">in</span> <span class="n">index_partitions</span> <span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="n">indexes</span><span class="p">}</span>
+
+    <span class="k">if</span> <span class="n">missing_indexes</span> <span class="o">:=</span> <span class="n">required_indexes</span> <span class="o">-</span> <span class="n">seen_indexes</span><span class="p">:</span>
+        <span class="n">missing_intermediate_fields</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">intermediate_fields</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="k">for</span> <span class="n">idx</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">missing_indexes</span><span class="p">)</span>
+        <span class="p">]</span>
+        <span class="n">formatted_fields</span> <span class="o">=</span> <span class="n">format_list</span><span class="p">(</span><span class="n">missing_intermediate_fields</span><span class="p">,</span> <span class="s2">"and"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"missing fields for scheme definition: </span><span class="si">{</span><span class="n">formatted_fields</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">scheme_fields</span><span class="p">,</span> <span class="n">index_partitions</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_parse_scheme_field_index_partition</span><span class="p">(</span>
+    <span class="n">scheme_field</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">related_intermediate_fields</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">intermediate_fields</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Resolve comma-separated intermediate field names into slot index sets.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        scheme_field: Target scheme field name being parsed.</span>
+<span class="sd">        related_intermediate_fields: Comma-separated intermediate field names.</span>
+<span class="sd">        intermediate_fields: Ordered intermediate field names for index lookup.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Set of intermediate slot indexes referenced by `scheme_field`.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: If any referenced name is not in `intermediate_fields`.</span>
+<span class="sd">    """</span>
+    <span class="n">intermediate_fields_set</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">intermediate_fields</span><span class="p">)</span>
+
+    <span class="n">index_partition</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">intermediate_field</span> <span class="ow">in</span> <span class="n">related_intermediate_fields</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">):</span>
+        <span class="n">intermediate_field</span> <span class="o">=</span> <span class="n">intermediate_field</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="n">intermediate_field</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">intermediate_fields_set</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"invalid intermediate field </span><span class="si">{</span><span class="n">intermediate_field</span><span class="si">!r}</span><span class="s2"> "</span>
+                <span class="o">+</span> <span class="sa">f</span><span class="s2">"used for scheme field </span><span class="si">{</span><span class="n">scheme_field</span><span class="si">!r}</span><span class="s2">"</span>
+            <span class="p">)</span>
+
+        <span class="n">index_partition</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">intermediate_fields</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">intermediate_field</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="nb">set</span><span class="p">(</span><span class="n">index_partition</span><span class="p">)</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, tommycs127.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

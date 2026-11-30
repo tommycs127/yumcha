@@ -1,0 +1,15 @@
+yumcha.domain namespace
+=======================
+
+.. py:module:: yumcha.domain
+
+Subpackages
+-----------
+
+.. toctree::
+   :maxdepth: 4
+
+   yumcha.domain.builders
+   yumcha.domain.data_specs
+   yumcha.domain.models
+   yumcha.domain.primitives

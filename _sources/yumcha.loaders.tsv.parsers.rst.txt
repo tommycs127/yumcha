@@ -1,0 +1,37 @@
+yumcha.loaders.tsv.parsers package
+==================================
+
+Subpackages
+-----------
+
+.. toctree::
+   :maxdepth: 4
+
+   yumcha.loaders.tsv.parsers.scheme
+
+Submodules
+----------
+
+yumcha.loaders.tsv.parsers.phonology module
+-------------------------------------------
+
+.. automodule:: yumcha.loaders.tsv.parsers.phonology
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+yumcha.loaders.tsv.parsers.regex module
+---------------------------------------
+
+.. automodule:: yumcha.loaders.tsv.parsers.regex
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+Module contents
+---------------
+
+.. automodule:: yumcha.loaders.tsv.parsers
+   :members:
+   :show-inheritance:
+   :undoc-members:

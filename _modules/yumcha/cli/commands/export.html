@@ -1,0 +1,360 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>yumcha.cli.commands.export &mdash; yumcha  documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/dark_mode_js/default_dark.js?v=fd565c74"></script>
+      <script src="../../../../_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            yumcha
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../modules.html">yumcha</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">yumcha</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">yumcha.cli.commands.export</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for yumcha.cli.commands.export</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""CLI `export` subcommand for exporting conversion data to a TSV file."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">...exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoreError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">...utils.format</span><span class="w"> </span><span class="kn">import</span> <span class="n">format_list</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">...utils.progress_bar</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProgressBar</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..common</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_cli_language</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Protocol</span>
+
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..common</span><span class="w"> </span><span class="kn">import</span> <span class="n">CommonArgs</span>
+
+    <span class="k">class</span><span class="w"> </span><span class="nc">_ExportArgs</span><span class="p">(</span><span class="n">CommonArgs</span><span class="p">,</span> <span class="n">Protocol</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Protocol for parsed CLI arguments accepted by the `export` command."""</span>
+
+        <span class="n">export_directory</span><span class="p">:</span> <span class="n">Path</span>
+        <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+        <span class="n">mode</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"parallel"</span><span class="p">,</span> <span class="s2">"basic"</span><span class="p">]</span>
+        <span class="n">scheme_ids</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
+        <span class="n">show_progress_bar</span><span class="p">:</span> <span class="nb">bool</span>
+        <span class="n">show_subprogress_bar</span><span class="p">:</span> <span class="nb">bool</span>
+        <span class="n">show_subprogress_desc</span><span class="p">:</span> <span class="nb">bool</span>
+        <span class="n">hash_length</span><span class="p">:</span> <span class="nb">int</span>
+
+
+<span class="n">DEFAULT_ENCODING</span> <span class="o">=</span> <span class="s2">"utf-8"</span>
+<span class="n">DEFAULT_HASH_LENGTH</span> <span class="o">=</span> <span class="mi">8</span>
+<span class="n">MIN_HASH_LENGTH</span> <span class="o">=</span> <span class="mi">4</span>
+
+
+<div class="viewcode-block" id="register">
+<a class="viewcode-back" href="../../../../yumcha.cli.commands.html#yumcha.cli.commands.export.register">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">register</span><span class="p">(</span><span class="n">subparser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">_SubParsersAction</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Register the `export` subcommand and its options on `subparsers`.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        subparsers: Subparser action container from the top-level CLI parser.</span>
+<span class="sd">    """</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">subparser</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
+        <span class="s2">"export"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"export conversion data to a TSV file"</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Export conversion data to a TSV file."</span><span class="p">,</span>
+        <span class="n">formatter_class</span><span class="o">=</span><span class="n">argparse</span><span class="o">.</span><span class="n">RawDescriptionHelpFormatter</span><span class="p">,</span>
+        <span class="n">epilog</span><span class="o">=</span><span class="p">(</span>
+            <span class="s2">"When --filename is omitted, the file is named &lt;language&gt;.tsv for all "</span>
+            <span class="o">+</span> <span class="s2">"schemes or &lt;language&gt;_&lt;hash&gt;.tsv when --schemes is specified, where &lt;hash&gt; "</span>
+            <span class="o">+</span> <span class="s2">"is a short deterministic hash of the sorted scheme IDs so distinct scheme "</span>
+            <span class="o">+</span> <span class="s2">"selections do not overwrite each other."</span>
+        <span class="p">),</span>
+    <span class="p">)</span>
+
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"export_directory"</span><span class="p">,</span>
+        <span class="nb">type</span><span class="o">=</span><span class="n">Path</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"output directory path for the TSV file"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"-f"</span><span class="p">,</span>
+        <span class="s2">"--filename"</span><span class="p">,</span>
+        <span class="n">dest</span><span class="o">=</span><span class="s2">"filename"</span><span class="p">,</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"output TSV file name"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"-m"</span><span class="p">,</span>
+        <span class="s2">"--mode"</span><span class="p">,</span>
+        <span class="n">choices</span><span class="o">=</span><span class="p">[</span><span class="s2">"basic"</span><span class="p">,</span> <span class="s2">"parallel"</span><span class="p">],</span>
+        <span class="n">default</span><span class="o">=</span><span class="s2">"parallel"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"export execution mode (default: parallel)"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"-s"</span><span class="p">,</span>
+        <span class="s2">"--scheme"</span><span class="p">,</span>
+        <span class="s2">"--schemes"</span><span class="p">,</span>
+        <span class="n">dest</span><span class="o">=</span><span class="s2">"scheme_ids"</span><span class="p">,</span>
+        <span class="n">nargs</span><span class="o">=</span><span class="s2">"+"</span><span class="p">,</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"scheme IDs to export (omit to export all)"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"--show-progress-bar"</span><span class="p">,</span>
+        <span class="n">dest</span><span class="o">=</span><span class="s2">"show_progress_bar"</span><span class="p">,</span>
+        <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"display a progress bar during export"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"--show-subprogress-bar"</span><span class="p">,</span>
+        <span class="n">dest</span><span class="o">=</span><span class="s2">"show_subprogress_bar"</span><span class="p">,</span>
+        <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"display a subprogress bar during export"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"--show-subprogress-desc"</span><span class="p">,</span>
+        <span class="n">dest</span><span class="o">=</span><span class="s2">"show_subprogress_desc"</span><span class="p">,</span>
+        <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"set descriptions on the subprogress bar"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+        <span class="s2">"--hash-length"</span><span class="p">,</span>
+        <span class="n">dest</span><span class="o">=</span><span class="s2">"hash_length"</span><span class="p">,</span>
+        <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span>
+        <span class="n">default</span><span class="o">=</span><span class="n">DEFAULT_HASH_LENGTH</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="p">(</span>
+            <span class="s2">"number of hex characters to keep in the scheme hash "</span>
+            <span class="o">+</span> <span class="sa">f</span><span class="s2">"(default: </span><span class="si">{</span><span class="n">DEFAULT_HASH_LENGTH</span><span class="si">}</span><span class="s2">)"</span>
+        <span class="p">),</span>
+    <span class="p">)</span>
+
+    <span class="n">parser</span><span class="o">.</span><span class="n">set_defaults</span><span class="p">(</span><span class="n">handler</span><span class="o">=</span><span class="n">run</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_validate_language_identifier</span><span class="p">(</span><span class="n">language_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Validate that `language_id` is a non-empty identifier safe for filenames.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        language_id: Candidate language identifier string.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        The validated `language_id` string.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: If `language_id` is empty or not a valid Python identifier.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">language_id</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">language_id</span><span class="o">.</span><span class="n">isidentifier</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"invalid language identifier </span><span class="si">{</span><span class="n">language_id</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">language_id</span>
+
+
+<div class="viewcode-block" id="resolve_scheme_ids">
+<a class="viewcode-back" href="../../../../yumcha.cli.commands.html#yumcha.cli.commands.export.resolve_scheme_ids">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">resolve_scheme_ids</span><span class="p">(</span>
+    <span class="n">scheme_ids</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Deduplicate and sort `scheme_ids` when specified.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        scheme_ids: Optional sequence of scheme identifiers to export.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Sorted list of unique scheme IDs, or `None` when `scheme_ids` is `None`.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">scheme_ids</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">scheme_ids</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="resolve_export_path">
+<a class="viewcode-back" href="../../../../yumcha.cli.commands.html#yumcha.cli.commands.export.resolve_export_path">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">resolve_export_path</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">export_directory</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+    <span class="n">language_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">scheme_ids</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">hash_length</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Resolve the destination `.tsv` file path inside `export_directory`.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        export_directory: Base directory where the output file will be written.</span>
+<span class="sd">        language_id: Language identifier validated for filename safety.</span>
+<span class="sd">        filename: Optional explicit filename override.</span>
+<span class="sd">        scheme_ids: Normalized sequence of scheme IDs, or `None` for all</span>
+<span class="sd">            schemes.</span>
+<span class="sd">        hash_length: Number of hex characters to slice from the SHA-256</span>
+<span class="sd">            digest of `scheme_ids`; clamped to `MIN_HASH_LENGTH` if smaller.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Resolved output `Path` under `export_directory`.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: If `language_id` is not a valid identifier.</span>
+<span class="sd">    """</span>
+    <span class="n">hash_length</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">hash_length</span><span class="p">,</span> <span class="n">MIN_HASH_LENGTH</span><span class="p">)</span>
+
+    <span class="n">safe_language</span> <span class="o">=</span> <span class="n">_validate_language_identifier</span><span class="p">(</span><span class="n">language_id</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">filename</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">safe_name</span> <span class="o">:=</span> <span class="n">Path</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".tsv"</span><span class="p">):</span>
+            <span class="n">safe_name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">safe_name</span><span class="si">}</span><span class="s2">.tsv"</span>
+        <span class="k">return</span> <span class="n">export_directory</span> <span class="o">/</span> <span class="n">safe_name</span>
+
+    <span class="k">if</span> <span class="n">scheme_ids</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">export_directory</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">safe_language</span><span class="si">}</span><span class="s2">.tsv"</span>
+
+    <span class="n">payload</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\x00</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">scheme_ids</span><span class="p">)</span>
+    <span class="n">digest</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">payload</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">))</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()[:</span><span class="n">hash_length</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">export_directory</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">safe_language</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">digest</span><span class="si">}</span><span class="s2">.tsv"</span></div>
+
+
+
+<div class="viewcode-block" id="run">
+<a class="viewcode-back" href="../../../../yumcha.cli.commands.html#yumcha.cli.commands.export.run">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">args</span><span class="p">:</span> <span class="n">_ExportArgs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Execute the `export` subcommand to write scheme mappings to a TSV file.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        args: Parsed arguments matching `_ExportArgs`.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Exit status `0` on success, or `1` if options are invalid, input or</span>
+<span class="sd">        language loading fails, or a token raises `CoreError`.</span>
+<span class="sd">    """</span>
+    <span class="n">schemes</span> <span class="o">=</span> <span class="n">resolve_scheme_ids</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">scheme_ids</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="p">(</span><span class="n">language</span> <span class="o">:=</span> <span class="n">load_cli_language</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="n">schemes_to_load</span><span class="o">=</span><span class="n">schemes</span><span class="p">))</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">1</span>
+
+    <span class="n">output_path</span> <span class="o">=</span> <span class="n">resolve_export_path</span><span class="p">(</span>
+        <span class="n">export_directory</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">export_directory</span><span class="p">,</span>
+        <span class="n">language_id</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">language_id</span><span class="p">,</span>
+        <span class="n">filename</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">filename</span><span class="p">,</span>
+        <span class="n">scheme_ids</span><span class="o">=</span><span class="n">schemes</span><span class="p">,</span>
+        <span class="n">hash_length</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">hash_length</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">mode</span> <span class="o">==</span> <span class="s2">"basic"</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">...exporters.tsv</span><span class="w"> </span><span class="kn">import</span> <span class="n">export_language</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">...exporters.tsv.multiprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">export_language</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">export_language</span><span class="p">(</span>
+            <span class="n">language</span><span class="o">=</span><span class="n">language</span><span class="p">,</span>
+            <span class="n">output_path</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">output_path</span><span class="p">),</span>
+            <span class="n">progress_bar</span><span class="o">=</span><span class="n">ProgressBar</span> <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">show_progress_bar</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">show_subprogress_bar</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">show_subprogress_bar</span><span class="p">,</span>
+            <span class="n">show_subprogress_desc</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">show_subprogress_desc</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="k">except</span> <span class="n">CoreError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="n">formatted_list</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="s2">"all schemes"</span>
+            <span class="k">if</span> <span class="n">schemes</span> <span class="ow">is</span> <span class="kc">None</span>
+            <span class="k">else</span> <span class="sa">f</span><span class="s2">"schemes </span><span class="si">{</span><span class="n">format_list</span><span class="p">(</span><span class="n">schemes</span><span class="p">,</span><span class="w"> </span><span class="n">conjunction</span><span class="o">=</span><span class="s1">'and'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Error exporting </span><span class="si">{</span><span class="n">formatted_list</span><span class="si">}</span><span class="s2"> for language </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">language_id</span><span class="si">!r}</span><span class="s2">: "</span>
+            <span class="o">+</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="mi">1</span>
+
+    <span class="k">return</span> <span class="mi">0</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, tommycs127.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

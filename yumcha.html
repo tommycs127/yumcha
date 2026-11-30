@@ -1,0 +1,586 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>yumcha package &mdash; yumcha  documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/sphinx_autodoc_typehints.css?v=057ac668" />
+      <link rel="stylesheet" type="text/css" href="_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/dark_mode_js/default_dark.js?v=fd565c74"></script>
+      <script src="_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="yumcha.cli package" href="yumcha.cli.html" />
+    <link rel="prev" title="yumcha" href="modules.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            yumcha
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="modules.html">yumcha</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">yumcha package</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#subpackages">Subpackages</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.cli.html">yumcha.cli package</a></li>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.exceptions.html">yumcha.exceptions package</a></li>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.loaders.html">yumcha.loaders namespace</a></li>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.utils.html">yumcha.utils namespace</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#submodules">Submodules</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#module-yumcha.language">yumcha.language module</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#yumcha.language.Language"><code class="docutils literal notranslate"><span class="pre">Language</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#module-yumcha">Module contents</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">yumcha</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="modules.html">yumcha</a></li>
+      <li class="breadcrumb-item active">yumcha package</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/yumcha.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="yumcha-package">
+<h1>yumcha package<a class="headerlink" href="#yumcha-package" title="Link to this heading"></a></h1>
+<section id="subpackages">
+<h2>Subpackages<a class="headerlink" href="#subpackages" title="Link to this heading"></a></h2>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="yumcha.cli.html">yumcha.cli package</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="yumcha.cli.html#subpackages">Subpackages</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.cli.commands.html">yumcha.cli.commands namespace</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.cli.commands.html#submodules">Submodules</a></li>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.cli.commands.html#module-yumcha.cli.commands.convert">yumcha.cli.commands.convert module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.cli.commands.html#module-yumcha.cli.commands.export">yumcha.cli.commands.export module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.cli.commands.html#module-yumcha.cli.commands.list">yumcha.cli.commands.list module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.cli.commands.html#module-yumcha.cli.commands.parse">yumcha.cli.commands.parse module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.cli.commands.html#module-yumcha.cli.commands.tokenize">yumcha.cli.commands.tokenize module</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="yumcha.cli.html#submodules">Submodules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="yumcha.cli.html#module-yumcha.cli.common">yumcha.cli.common module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.cli.html#yumcha.cli.common.get_input_tokens"><code class="docutils literal notranslate"><span class="pre">get_input_tokens()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.cli.html#yumcha.cli.common.load_cli_language"><code class="docutils literal notranslate"><span class="pre">load_cli_language()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.cli.html#yumcha.cli.common.report_core_error"><code class="docutils literal notranslate"><span class="pre">report_core_error()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="yumcha.cli.html#module-yumcha.cli.parser">yumcha.cli.parser module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.cli.html#yumcha.cli.parser.build_parser"><code class="docutils literal notranslate"><span class="pre">build_parser()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.cli.html#yumcha.cli.parser.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="yumcha.cli.html#module-yumcha.cli">Module contents</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="yumcha.exceptions.html">yumcha.exceptions package</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="yumcha.exceptions.html#subpackages">Subpackages</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.exceptions.helpers.html">yumcha.exceptions.helpers namespace</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.exceptions.helpers.html#submodules">Submodules</a></li>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.exceptions.helpers.html#module-yumcha.exceptions.helpers.ambiguity_error">yumcha.exceptions.helpers.ambiguity_error module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.exceptions.helpers.html#module-yumcha.exceptions.helpers.no_match_error">yumcha.exceptions.helpers.no_match_error module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.exceptions.helpers.html#module-yumcha.exceptions.helpers.phonotactic_error">yumcha.exceptions.helpers.phonotactic_error module</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="yumcha.exceptions.html#module-yumcha.exceptions">Module contents</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.AmbiguityError"><code class="docutils literal notranslate"><span class="pre">AmbiguityError</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.ContradictoryPartitionError"><code class="docutils literal notranslate"><span class="pre">ContradictoryPartitionError</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.CoreError"><code class="docutils literal notranslate"><span class="pre">CoreError</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.EmptyPartitionError"><code class="docutils literal notranslate"><span class="pre">EmptyPartitionError</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.IntendedResolutionError"><code class="docutils literal notranslate"><span class="pre">IntendedResolutionError</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.NoMatchError"><code class="docutils literal notranslate"><span class="pre">NoMatchError</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.PartitionError"><code class="docutils literal notranslate"><span class="pre">PartitionError</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.PhonologyError"><code class="docutils literal notranslate"><span class="pre">PhonologyError</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.PhonotacticError"><code class="docutils literal notranslate"><span class="pre">PhonotacticError</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.ResolutionError"><code class="docutils literal notranslate"><span class="pre">ResolutionError</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.RoundtripError"><code class="docutils literal notranslate"><span class="pre">RoundtripError</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.SchemeError"><code class="docutils literal notranslate"><span class="pre">SchemeError</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.UnformablePartitionError"><code class="docutils literal notranslate"><span class="pre">UnformablePartitionError</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.UnintendedResolutionError"><code class="docutils literal notranslate"><span class="pre">UnintendedResolutionError</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="yumcha.loaders.html">yumcha.loaders namespace</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="yumcha.loaders.html#subpackages">Subpackages</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.loaders.tsv.html">yumcha.loaders.tsv package</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.loaders.tsv.html#subpackages">Subpackages</a></li>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.loaders.tsv.html#submodules">Submodules</a></li>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.loaders.tsv.html#module-yumcha.loaders.tsv.reader">yumcha.loaders.tsv.reader module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.loaders.tsv.html#module-yumcha.loaders.tsv">Module contents</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="yumcha.loaders.html#submodules">Submodules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="yumcha.loaders.html#module-yumcha.loaders.exceptions">yumcha.loaders.exceptions module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.loaders.html#yumcha.loaders.exceptions.LoaderError"><code class="docutils literal notranslate"><span class="pre">LoaderError</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.loaders.html#yumcha.loaders.exceptions.LoaderError.verb"><code class="docutils literal notranslate"><span class="pre">LoaderError.verb</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.loaders.html#yumcha.loaders.exceptions.LoaderError.path"><code class="docutils literal notranslate"><span class="pre">LoaderError.path</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.loaders.html#yumcha.loaders.exceptions.LoaderError.cause"><code class="docutils literal notranslate"><span class="pre">LoaderError.cause</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.loaders.html#id0"><code class="docutils literal notranslate"><span class="pre">LoaderError.verb</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.loaders.html#yumcha.loaders.exceptions.ParseError"><code class="docutils literal notranslate"><span class="pre">ParseError</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.loaders.html#yumcha.loaders.exceptions.ParseError.verb"><code class="docutils literal notranslate"><span class="pre">ParseError.verb</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.loaders.html#yumcha.loaders.exceptions.ReadError"><code class="docutils literal notranslate"><span class="pre">ReadError</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.loaders.html#yumcha.loaders.exceptions.ReadError.verb"><code class="docutils literal notranslate"><span class="pre">ReadError.verb</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="yumcha.utils.html">yumcha.utils namespace</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="yumcha.utils.html#submodules">Submodules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="yumcha.utils.html#module-yumcha.utils.bit">yumcha.utils.bit module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.utils.html#yumcha.utils.bit.iterate_bits"><code class="docutils literal notranslate"><span class="pre">iterate_bits()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.utils.html#yumcha.utils.bit.iterate_bits_with_values"><code class="docutils literal notranslate"><span class="pre">iterate_bits_with_values()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="yumcha.utils.html#module-yumcha.utils.collections">yumcha.utils.collections module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.utils.html#yumcha.utils.collections.freeze_sets"><code class="docutils literal notranslate"><span class="pre">freeze_sets()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="yumcha.utils.html#module-yumcha.utils.format">yumcha.utils.format module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.utils.html#yumcha.utils.format.format_list"><code class="docutils literal notranslate"><span class="pre">format_list()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.utils.html#yumcha.utils.format.tabulate"><code class="docutils literal notranslate"><span class="pre">tabulate()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="yumcha.utils.html#module-yumcha.utils.partition">yumcha.utils.partition module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.utils.html#yumcha.utils.partition.get_inverted_partitions"><code class="docutils literal notranslate"><span class="pre">get_inverted_partitions()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="yumcha.utils.html#module-yumcha.utils.progress_bar">yumcha.utils.progress_bar module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.utils.html#yumcha.utils.progress_bar.ProgressBar"><code class="docutils literal notranslate"><span class="pre">ProgressBar</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.utils.html#yumcha.utils.progress_bar.ProgressBar.close"><code class="docutils literal notranslate"><span class="pre">ProgressBar.close()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="yumcha.utils.html#yumcha.utils.progress_bar.ProgressBar.set_description"><code class="docutils literal notranslate"><span class="pre">ProgressBar.set_description()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="yumcha.utils.html#module-yumcha.utils.text">yumcha.utils.text module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="yumcha.utils.html#yumcha.utils.text.parse_data_cell"><code class="docutils literal notranslate"><span class="pre">parse_data_cell()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+<section id="submodules">
+<h2>Submodules<a class="headerlink" href="#submodules" title="Link to this heading"></a></h2>
+</section>
+<section id="module-yumcha.language">
+<span id="yumcha-language-module"></span><h2>yumcha.language module<a class="headerlink" href="#module-yumcha.language" title="Link to this heading"></a></h2>
+<p>Coordinates phonological representations and orthographic/romanization schemes.</p>
+<p>This module provides the central <cite>Language</cite> class bridging core phonological
+representations and external orthographic or romanization schemes. It supports
+lexical tokenization, relational parsing, cross-representation conversion,
+phonotactic validation, and roundtrip integrity checks.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="yumcha.language.Language">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">yumcha.language.</span></span><span class="sig-name descname"><span class="pre">Language</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">PhonologyRepresentationT</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.representation.PhonologyRepresentation" title="yumcha.domain.primitives.representation.PhonologyRepresentation"><span class="pre">PhonologyRepresentation</span></a></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">phonology</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/language.html#Language"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.language.Language" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Generic</span></code>[<code class="docutils literal notranslate"><span class="pre">PhonologyRepresentationT</span></code>]</p>
+<p>Coordinate a phonology specification and its registered schemes.</p>
+<p>Provides APIs for lexical tokenization, relational parsing, and conversion
+between intermediate phonological representations and registered schemes.
+Validates phonotactic constraints and checks roundtrip integrity when
+required by the resolved relation partition.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>phonology</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="yumcha.domain.models.html#yumcha.domain.models.phonology.Phonology" title="yumcha.domain.models.phonology.Phonology"><code class="xref py py-class docutils literal notranslate"><span class="pre">Phonology</span></code></a>[<code class="docutils literal notranslate"><span class="pre">PhonologyRepresentationT</span></code>]</span>)</p>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="yumcha.language.Language.add_scheme">
+<span class="sig-name descname"><span class="pre">add_scheme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scheme</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/language.html#Language.add_scheme"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.language.Language.add_scheme" title="Link to this definition"></a></dt>
+<dd><p>Validate and register a scheme against the active phonology.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>scheme</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="yumcha.domain.models.html#yumcha.domain.models.scheme.Scheme" title="yumcha.domain.models.scheme.Scheme"><code class="xref py py-class docutils literal notranslate"><span class="pre">Scheme</span></code></a>[<a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.representation.SchemeRepresentation" title="yumcha.domain.primitives.representation.SchemeRepresentation"><code class="xref py py-class docutils literal notranslate"><span class="pre">SchemeRepresentation</span></code></a>]</span>) – Scheme instance to register.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>KeyError</strong> – If a scheme with <cite>scheme.id</cite> is already registered.</p></li>
+<li><p><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.PhonologyError" title="yumcha.exceptions.PhonologyError"><strong>PhonologyError</strong></a> – If <cite>scheme</cite> misses required phonemes or defines
+    redundant phonemes outside the phonology’s total domains.</p></li>
+</ul>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><span class="highlight sphinx_autodoc_typehints-value"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></span></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="yumcha.language.Language.convert_scheme_to_scheme">
+<span class="sig-name descname"><span class="pre">convert_scheme_to_scheme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">string</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">from_scheme_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">to_scheme_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/language.html#Language.convert_scheme_to_scheme"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.language.Language.convert_scheme_to_scheme" title="Link to this definition"></a></dt>
+<dd><p>Convert a scheme string into another scheme representation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>string</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Input string in the registered scheme’s notation.</p></li>
+<li><p><strong>from_scheme_id</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Identifier of the source registered scheme for <cite>string</cite>.</p></li>
+<li><p><strong>to_scheme_id</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Identifier of the target registered scheme.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.result.Result" title="yumcha.domain.primitives.result.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a></span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><cite>Result</cite> holding the converted <cite>SchemeRepresentation</cite> instance and
+the resolved overarching directive.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>KeyError</strong> – If <cite>scheme_id</cite> is not registered.</p></li>
+<li><p><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.NoMatchError" title="yumcha.exceptions.NoMatchError"><strong>NoMatchError</strong></a> – If no complete relation partition is found.</p></li>
+<li><p><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.AmbiguityError" title="yumcha.exceptions.AmbiguityError"><strong>AmbiguityError</strong></a> – If multiple complete relation partitions match.</p></li>
+<li><p><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.PhonotacticError" title="yumcha.exceptions.PhonotacticError"><strong>PhonotacticError</strong></a> – If phonotactic constraints are violated.</p></li>
+<li><p><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.RoundtripError" title="yumcha.exceptions.RoundtripError"><strong>RoundtripError</strong></a> – If required roundtrip validation fails.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="yumcha.language.Language.convert_to_intermediate">
+<span class="sig-name descname"><span class="pre">convert_to_intermediate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">string</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">scheme_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/language.html#Language.convert_to_intermediate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.language.Language.convert_to_intermediate" title="Link to this definition"></a></dt>
+<dd><p>Convert a scheme string into a core phonology representation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>string</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Input string in the registered scheme’s notation.</p></li>
+<li><p><strong>scheme_id</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Identifier of the registered scheme for <cite>string</cite>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.result.Result" title="yumcha.domain.primitives.result.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a></span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><cite>Result</cite> holding the converted <cite>PhonologyRepresentation</cite> instance
+and the resolved overarching directive.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>KeyError</strong> – If <cite>scheme_id</cite> is not registered.</p></li>
+<li><p><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.NoMatchError" title="yumcha.exceptions.NoMatchError"><strong>NoMatchError</strong></a> – If no complete relation partition is found.</p></li>
+<li><p><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.AmbiguityError" title="yumcha.exceptions.AmbiguityError"><strong>AmbiguityError</strong></a> – If multiple complete relation partitions match.</p></li>
+<li><p><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.PhonotacticError" title="yumcha.exceptions.PhonotacticError"><strong>PhonotacticError</strong></a> – If phonotactic constraints are violated.</p></li>
+<li><p><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.RoundtripError" title="yumcha.exceptions.RoundtripError"><strong>RoundtripError</strong></a> – If required roundtrip validation fails.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="yumcha.language.Language.convert_to_scheme">
+<span class="sig-name descname"><span class="pre">convert_to_scheme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">string</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">scheme_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/language.html#Language.convert_to_scheme"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.language.Language.convert_to_scheme" title="Link to this definition"></a></dt>
+<dd><p>Convert an intermediate string into a target scheme representation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>string</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Input string in intermediate phonological notation.</p></li>
+<li><p><strong>scheme_id</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Identifier of the target registered scheme.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.result.Result" title="yumcha.domain.primitives.result.Result"><code class="xref py py-class docutils literal notranslate"><span class="pre">Result</span></code></a></span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><cite>Result</cite> holding the converted <cite>SchemeRepresentation</cite> instance and
+the resolved overarching directive.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>KeyError</strong> – If <cite>scheme_id</cite> is not registered.</p></li>
+<li><p><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.NoMatchError" title="yumcha.exceptions.NoMatchError"><strong>NoMatchError</strong></a> – If no complete relation partition is found.</p></li>
+<li><p><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.AmbiguityError" title="yumcha.exceptions.AmbiguityError"><strong>AmbiguityError</strong></a> – If multiple complete relation partitions match.</p></li>
+<li><p><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.PhonotacticError" title="yumcha.exceptions.PhonotacticError"><strong>PhonotacticError</strong></a> – If phonotactic constraints are violated.</p></li>
+<li><p><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.RoundtripError" title="yumcha.exceptions.RoundtripError"><strong>RoundtripError</strong></a> – If required roundtrip validation fails.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="yumcha.language.Language.get_scheme">
+<span class="sig-name descname"><span class="pre">get_scheme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scheme_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/language.html#Language.get_scheme"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.language.Language.get_scheme" title="Link to this definition"></a></dt>
+<dd><p>Retrieve a registered scheme by identifier.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>scheme_id</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Identifier of the registered scheme.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="yumcha.domain.models.html#yumcha.domain.models.scheme.Scheme" title="yumcha.domain.models.scheme.Scheme"><code class="xref py py-class docutils literal notranslate"><span class="pre">Scheme</span></code></a>[<a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.representation.SchemeRepresentation" title="yumcha.domain.primitives.representation.SchemeRepresentation"><code class="xref py py-class docutils literal notranslate"><span class="pre">SchemeRepresentation</span></code></a>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Registered <cite>Scheme</cite> instance for <cite>scheme_id</cite>.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>KeyError</strong> – If no scheme with <cite>scheme_id</cite> is registered.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="yumcha.language.Language.name">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#yumcha.language.Language.name" title="Link to this definition"></a></dt>
+<dd><p>Return the identifier of the underlying phonology.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="yumcha.language.Language.parse_to_intermediate">
+<span class="sig-name descname"><span class="pre">parse_to_intermediate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">string</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">scheme_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/language.html#Language.parse_to_intermediate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.language.Language.parse_to_intermediate" title="Link to this definition"></a></dt>
+<dd><p>Parse an intermediate string into a validated phonology representation.</p>
+<p>Runs relational solving, phonotactic checks, and roundtrip validation
+under <cite>scheme_id</cite>, returning the reduced core phonology representation
+and overarching directive. Scheme constraints may reject inputs that are
+valid against the standalone phonology.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>string</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Input string in intermediate phonological notation.</p></li>
+<li><p><strong>scheme_id</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code> | <span class="highlight sphinx_autodoc_typehints-value"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></span></span>) – Identifier of the target registered scheme.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="docutils literal notranslate"><span class="pre">PhonologyRepresentationT</span></code></span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><cite>Result</cite> holding the <cite>PhonologyRepresentation</cite> instance and the
+resolved overarching directive.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>KeyError</strong> – If <cite>scheme_id</cite> is not registered.</p></li>
+<li><p><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.NoMatchError" title="yumcha.exceptions.NoMatchError"><strong>NoMatchError</strong></a> – If no complete relation partition is found.</p></li>
+<li><p><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.AmbiguityError" title="yumcha.exceptions.AmbiguityError"><strong>AmbiguityError</strong></a> – If multiple complete relation partitions match.</p></li>
+<li><p><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.PhonotacticError" title="yumcha.exceptions.PhonotacticError"><strong>PhonotacticError</strong></a> – If phonotactic constraints are violated.</p></li>
+<li><p><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.RoundtripError" title="yumcha.exceptions.RoundtripError"><strong>RoundtripError</strong></a> – If required roundtrip validation fails.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="yumcha.language.Language.parse_to_scheme">
+<span class="sig-name descname"><span class="pre">parse_to_scheme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">string</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">scheme_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/language.html#Language.parse_to_scheme"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.language.Language.parse_to_scheme" title="Link to this definition"></a></dt>
+<dd><p>Parse a scheme string into a validated scheme representation.</p>
+<p>Runs relational solving, phonotactic checks, and roundtrip validation
+under <cite>scheme_id</cite>, returning the reduced scheme representation and
+overarching directive.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>string</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Input string in the target scheme’s notation.</p></li>
+<li><p><strong>scheme_id</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Identifier of the target registered scheme.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.representation.SchemeRepresentation" title="yumcha.domain.primitives.representation.SchemeRepresentation"><code class="xref py py-class docutils literal notranslate"><span class="pre">SchemeRepresentation</span></code></a></span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><cite>Result</cite> holding the <cite>SchemeRepresentation</cite> instance and the
+resolved overarching directive.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>KeyError</strong> – If <cite>scheme_id</cite> is not registered.</p></li>
+<li><p><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.NoMatchError" title="yumcha.exceptions.NoMatchError"><strong>NoMatchError</strong></a> – If no complete relation partition is found.</p></li>
+<li><p><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.AmbiguityError" title="yumcha.exceptions.AmbiguityError"><strong>AmbiguityError</strong></a> – If multiple complete relation partitions match.</p></li>
+<li><p><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.PhonotacticError" title="yumcha.exceptions.PhonotacticError"><strong>PhonotacticError</strong></a> – If phonotactic constraints are violated.</p></li>
+<li><p><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.RoundtripError" title="yumcha.exceptions.RoundtripError"><strong>RoundtripError</strong></a> – If required roundtrip validation fails.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="yumcha.language.Language.phonology">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">phonology</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="yumcha.domain.models.html#yumcha.domain.models.phonology.Phonology" title="yumcha.domain.models.phonology.Phonology"><span class="pre">Phonology</span></a><span class="p"><span class="pre">[</span></span><span class="pre">PhonologyRepresentationT</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#yumcha.language.Language.phonology" title="Link to this definition"></a></dt>
+<dd><p>Return the underlying phonology specification.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="yumcha.language.Language.schemes">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">schemes</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">MappingProxyType</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="yumcha.domain.models.html#yumcha.domain.models.scheme.Scheme" title="yumcha.domain.models.scheme.Scheme"><span class="pre">Scheme</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.representation.SchemeRepresentation" title="yumcha.domain.primitives.representation.SchemeRepresentation"><span class="pre">SchemeRepresentation</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#yumcha.language.Language.schemes" title="Link to this definition"></a></dt>
+<dd><p>Return a read-only mapping of registered schemes keyed by ID.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="yumcha.language.Language.tokenize_to_intermediate">
+<span class="sig-name descname"><span class="pre">tokenize_to_intermediate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">string</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/language.html#Language.tokenize_to_intermediate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.language.Language.tokenize_to_intermediate" title="Link to this definition"></a></dt>
+<dd><p>Tokenize an intermediate string into candidate phonology representations.</p>
+<p>Canonicalizes <cite>string</cite> and instantiates each candidate token sequence
+with the phonology representation class without running relation
+solving or phonotactic checks.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>string</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Input string in intermediate phonological notation.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code>[<code class="docutils literal notranslate"><span class="pre">PhonologyRepresentationT</span></code>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Sequence of <cite>PhonologyRepresentation</cite> instances matching <cite>string</cite>.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.NoMatchError" title="yumcha.exceptions.NoMatchError"><strong>NoMatchError</strong></a> – If no valid tokenization is produced.</p></li>
+<li><p><strong>TokenizationError</strong> – If tokenization is ambiguous.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="yumcha.language.Language.tokenize_to_scheme">
+<span class="sig-name descname"><span class="pre">tokenize_to_scheme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">string</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">scheme_id</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/language.html#Language.tokenize_to_scheme"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.language.Language.tokenize_to_scheme" title="Link to this definition"></a></dt>
+<dd><p>Tokenize a string into candidate representations for a registered scheme.</p>
+<p>Canonicalizes <cite>string</cite> and instantiates each candidate token sequence
+with the scheme representation class without running relation solving,
+phonotactic checks, or roundtrip validation. Use <cite>parse_to_scheme</cite> for
+full relational parsing.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>string</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Input string in the target scheme’s notation.</p></li>
+<li><p><strong>scheme_id</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></span>) – Identifier of the target registered scheme.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code>[<a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.representation.SchemeRepresentation" title="yumcha.domain.primitives.representation.SchemeRepresentation"><code class="xref py py-class docutils literal notranslate"><span class="pre">SchemeRepresentation</span></code></a>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Sequence of <cite>SchemeRepresentation</cite> instances matching <cite>string</cite>.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>KeyError</strong> – If <cite>scheme_id</cite> is not registered.</p></li>
+<li><p><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.NoMatchError" title="yumcha.exceptions.NoMatchError"><strong>NoMatchError</strong></a> – If no valid scheme tokenization is produced.</p></li>
+<li><p><strong>TokenizationError</strong> – If tokenization is ambiguous.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="yumcha.language.Language.validate_scheme_phonology">
+<span class="sig-name descname"><span class="pre">validate_scheme_phonology</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scheme</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/yumcha/language.html#Language.validate_scheme_phonology"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#yumcha.language.Language.validate_scheme_phonology" title="Link to this definition"></a></dt>
+<dd><p>Validate scheme intermediate domains against phonology domains.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>scheme</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="yumcha.domain.models.html#yumcha.domain.models.scheme.Scheme" title="yumcha.domain.models.scheme.Scheme"><code class="xref py py-class docutils literal notranslate"><span class="pre">Scheme</span></code></a>[<a class="reference internal" href="yumcha.domain.primitives.html#yumcha.domain.primitives.representation.SchemeRepresentation" title="yumcha.domain.primitives.representation.SchemeRepresentation"><code class="xref py py-class docutils literal notranslate"><span class="pre">SchemeRepresentation</span></code></a>]</span>) – Scheme instance to validate.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="yumcha.exceptions.html#yumcha.exceptions.PhonologyError" title="yumcha.exceptions.PhonologyError"><strong>PhonologyError</strong></a> – If required phonemes are missing for any field or
+    unsupported phonemes appear in any scheme intermediate domain.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><span class="highlight sphinx_autodoc_typehints-value"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></span></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-yumcha">
+<span id="module-contents"></span><h2>Module contents<a class="headerlink" href="#module-yumcha" title="Link to this heading"></a></h2>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="modules.html" class="btn btn-neutral float-left" title="yumcha" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="yumcha.cli.html" class="btn btn-neutral float-right" title="yumcha.cli package" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, tommycs127.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

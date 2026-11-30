@@ -1,0 +1,207 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>yumcha.exceptions &mdash; yumcha  documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+      <link rel="stylesheet" type="text/css" href="../../_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="../../_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/dark_mode_js/default_dark.js?v=fd565c74"></script>
+      <script src="../../_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            yumcha
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../modules.html">yumcha</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">yumcha</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">yumcha.exceptions</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for yumcha.exceptions</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Core domain exception hierarchy for phonological and scheme resolution."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+
+<div class="viewcode-block" id="CoreError">
+<a class="viewcode-back" href="../../yumcha.exceptions.html#yumcha.exceptions.CoreError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">CoreError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Base exception for all core phonological and scheme errors."""</span></div>
+
+
+
+<div class="viewcode-block" id="SchemeError">
+<a class="viewcode-back" href="../../yumcha.exceptions.html#yumcha.exceptions.SchemeError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SchemeError</span><span class="p">(</span><span class="n">CoreError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Base exception for errors raised during scheme processing."""</span></div>
+
+
+
+<div class="viewcode-block" id="PhonologyError">
+<a class="viewcode-back" href="../../yumcha.exceptions.html#yumcha.exceptions.PhonologyError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PhonologyError</span><span class="p">(</span><span class="n">SchemeError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Exception raised when a scheme fails phonemic validation against phonology."""</span></div>
+
+
+
+<div class="viewcode-block" id="PartitionError">
+<a class="viewcode-back" href="../../yumcha.exceptions.html#yumcha.exceptions.PartitionError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PartitionError</span><span class="p">(</span><span class="n">CoreError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Base exception for errors encountered while building a relation partition."""</span></div>
+
+
+
+<div class="viewcode-block" id="EmptyPartitionError">
+<a class="viewcode-back" href="../../yumcha.exceptions.html#yumcha.exceptions.EmptyPartitionError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">EmptyPartitionError</span><span class="p">(</span><span class="n">PartitionError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Exception raised when constructing a relation partition from empty input."""</span></div>
+
+
+
+<div class="viewcode-block" id="ContradictoryPartitionError">
+<a class="viewcode-back" href="../../yumcha.exceptions.html#yumcha.exceptions.ContradictoryPartitionError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ContradictoryPartitionError</span><span class="p">(</span><span class="n">PartitionError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Exception raised when a partition contains conflicting directives."""</span></div>
+
+
+
+<div class="viewcode-block" id="UnformablePartitionError">
+<a class="viewcode-back" href="../../yumcha.exceptions.html#yumcha.exceptions.UnformablePartitionError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">UnformablePartitionError</span><span class="p">(</span><span class="n">PartitionError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Exception raised when a partition cannot form a valid pattern tuple."""</span></div>
+
+
+
+<div class="viewcode-block" id="ResolutionError">
+<a class="viewcode-back" href="../../yumcha.exceptions.html#yumcha.exceptions.ResolutionError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ResolutionError</span><span class="p">(</span><span class="n">CoreError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Base exception for errors when input resolution produces no valid result."""</span></div>
+
+
+
+<div class="viewcode-block" id="IntendedResolutionError">
+<a class="viewcode-back" href="../../yumcha.exceptions.html#yumcha.exceptions.IntendedResolutionError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">IntendedResolutionError</span><span class="p">(</span><span class="n">ResolutionError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Base exception for resolution failures caused by rules or constraints."""</span></div>
+
+
+
+<div class="viewcode-block" id="NoMatchError">
+<a class="viewcode-back" href="../../yumcha.exceptions.html#yumcha.exceptions.NoMatchError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">NoMatchError</span><span class="p">(</span><span class="n">IntendedResolutionError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Exception raised when no matching rule or partition can be resolved."""</span></div>
+
+
+
+<div class="viewcode-block" id="PhonotacticError">
+<a class="viewcode-back" href="../../yumcha.exceptions.html#yumcha.exceptions.PhonotacticError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PhonotacticError</span><span class="p">(</span><span class="n">IntendedResolutionError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Exception raised when a resolved candidate violates phonotactic rules."""</span></div>
+
+
+
+<div class="viewcode-block" id="RoundtripError">
+<a class="viewcode-back" href="../../yumcha.exceptions.html#yumcha.exceptions.RoundtripError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">RoundtripError</span><span class="p">(</span><span class="n">IntendedResolutionError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Exception raised when roundtrip conversion does not match the input."""</span></div>
+
+
+
+<div class="viewcode-block" id="UnintendedResolutionError">
+<a class="viewcode-back" href="../../yumcha.exceptions.html#yumcha.exceptions.UnintendedResolutionError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">UnintendedResolutionError</span><span class="p">(</span><span class="n">ResolutionError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Base exception for unexpected resolution failures requiring attention."""</span></div>
+
+
+
+<div class="viewcode-block" id="AmbiguityError">
+<a class="viewcode-back" href="../../yumcha.exceptions.html#yumcha.exceptions.AmbiguityError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">AmbiguityError</span><span class="p">(</span><span class="n">UnintendedResolutionError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Exception raised when input resolves to multiple ambiguous candidates."""</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, tommycs127.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

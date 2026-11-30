@@ -1,0 +1,226 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>yumcha.cli.common &mdash; yumcha  documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/dark_mode_js/default_dark.js?v=fd565c74"></script>
+      <script src="../../../_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            yumcha
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../modules.html">yumcha</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">yumcha</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">yumcha.cli.common</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for yumcha.cli.common</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Shared helper utilities for the Yumcha command-line interface."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">..loaders.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">LoaderError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..loaders.tsv</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_language</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Protocol</span>
+
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..domain.primitives.representation</span><span class="w"> </span><span class="kn">import</span> <span class="n">PhonologyRepresentation</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">CoreError</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..language</span><span class="w"> </span><span class="kn">import</span> <span class="n">Language</span>
+
+    <span class="k">class</span><span class="w"> </span><span class="nc">CommonArgs</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Protocol for common parsed arguments."""</span>
+
+        <span class="n">language_id</span><span class="p">:</span> <span class="nb">str</span>
+        <span class="n">directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+        <span class="n">phonology_file_name</span><span class="p">:</span> <span class="nb">str</span>
+        <span class="n">phonology_encoding</span><span class="p">:</span> <span class="nb">str</span>
+        <span class="n">phonology_newline</span><span class="p">:</span> <span class="nb">str</span>
+        <span class="n">schemes_folder_name</span><span class="p">:</span> <span class="nb">str</span>
+        <span class="n">schemes_encoding</span><span class="p">:</span> <span class="nb">str</span>
+        <span class="n">schemes_newline</span><span class="p">:</span> <span class="nb">str</span>
+
+
+<div class="viewcode-block" id="load_cli_language">
+<a class="viewcode-back" href="../../../yumcha.cli.html#yumcha.cli.common.load_cli_language">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_cli_language</span><span class="p">(</span>
+    <span class="n">args</span><span class="p">:</span> <span class="n">CommonArgs</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">schemes_to_load</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Language</span><span class="p">[</span><span class="n">PhonologyRepresentation</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Load a language definition and report loading errors to `sys.stderr`.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        args: Common parsed arguments.</span>
+<span class="sd">        schemes_to_load: Optional sequence of scheme IDs.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Loaded `Language` instance on success, or `None` if a `LoaderError`,</span>
+<span class="sd">        `OSError`, or `ValueError` occurs.</span>
+<span class="sd">    """</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">load_language</span><span class="p">(</span>
+            <span class="n">args</span><span class="o">.</span><span class="n">language_id</span><span class="p">,</span>
+            <span class="n">directory</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">directory</span><span class="p">,</span>
+            <span class="n">schemes_to_load</span><span class="o">=</span><span class="n">schemes_to_load</span><span class="p">,</span>
+            <span class="n">phonology_file_name</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">phonology_file_name</span><span class="p">,</span>
+            <span class="n">phonology_encoding</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">phonology_encoding</span><span class="p">,</span>
+            <span class="n">phonology_newline</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">phonology_newline</span><span class="p">,</span>
+            <span class="n">schemes_folder_name</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">schemes_folder_name</span><span class="p">,</span>
+            <span class="n">schemes_encoding</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">schemes_encoding</span><span class="p">,</span>
+            <span class="n">schemes_newline</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">schemes_newline</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="n">LoaderError</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">)</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Error loading language </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">language_id</span><span class="si">!r}</span><span class="s2">: </span><span class="si">{</span><span class="n">err</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">None</span></div>
+
+
+
+<div class="viewcode-block" id="get_input_tokens">
+<a class="viewcode-back" href="../../../yumcha.cli.html#yumcha.cli.common.get_input_tokens">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_input_tokens</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">args_text</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="n">action_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">separator</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">" "</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Resolve input tokens from CLI arguments or standard input.</span>
+
+<span class="sd">    Joins non-empty `args_text` items with spaces, or reads from `sys.stdin`</span>
+<span class="sd">    when it is not a TTY, then strips surrounding whitespace and splits on</span>
+<span class="sd">    `separator` while filtering out empty tokens.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        args_text: Positional text arguments supplied on the command line.</span>
+<span class="sd">        action_name: Verb phrase describing the subcommand (e.g., `"convert"`)</span>
+<span class="sd">            used in the missing-input error message.</span>
+<span class="sd">        separator: Non-empty literal delimiter used to split the input text.</span>
+<span class="sd">            Defaults to `" "`.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        List of non-empty input tokens, or `None` if `separator` is empty or no</span>
+<span class="sd">        input source is available.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">separator</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Input separator must not be empty"</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="k">if</span> <span class="n">args_text</span><span class="p">:</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">args_text</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="ow">not</span> <span class="n">sys</span><span class="o">.</span><span class="n">stdin</span><span class="o">.</span><span class="n">isatty</span><span class="p">():</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">stdin</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No input text provided to </span><span class="si">{</span><span class="n">action_name</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="k">return</span> <span class="p">[</span><span class="n">token</span> <span class="k">for</span> <span class="n">token</span> <span class="ow">in</span> <span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">separator</span><span class="p">)</span> <span class="k">if</span> <span class="n">token</span><span class="p">]</span></div>
+
+
+
+<div class="viewcode-block" id="report_core_error">
+<a class="viewcode-back" href="../../../yumcha.cli.html#yumcha.cli.common.report_core_error">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">report_core_error</span><span class="p">(</span><span class="n">action</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">token</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">err</span><span class="p">:</span> <span class="n">CoreError</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Write a standardized `CoreError` message to `sys.stderr`.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        action: Action participle being performed when the error occurred</span>
+<span class="sd">            (e.g., `"converting"`, `"parsing"`, or `"tokenizing"`).</span>
+<span class="sd">        token: Input token that triggered `err`.</span>
+<span class="sd">        err: Caught `CoreError` instance to display.</span>
+<span class="sd">    """</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Error </span><span class="si">{</span><span class="n">action</span><span class="si">}</span><span class="s2"> token </span><span class="si">{</span><span class="n">token</span><span class="si">!r}</span><span class="s2">: </span><span class="si">{</span><span class="n">err</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, tommycs127.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

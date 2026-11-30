@@ -1,0 +1,15 @@
+yumcha.core namespace
+=====================
+
+.. py:module:: yumcha.core
+
+Subpackages
+-----------
+
+.. toctree::
+   :maxdepth: 4
+
+   yumcha.core.cluster_canonicalizer
+   yumcha.core.pattern_tuple_indexer
+   yumcha.core.relation_indexer
+   yumcha.core.tokenizer

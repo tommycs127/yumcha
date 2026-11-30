@@ -1,0 +1,31 @@
+yumcha.exceptions.helpers namespace
+===================================
+
+.. py:module:: yumcha.exceptions.helpers
+
+Submodules
+----------
+
+yumcha.exceptions.helpers.ambiguity\_error module
+-------------------------------------------------
+
+.. automodule:: yumcha.exceptions.helpers.ambiguity_error
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+yumcha.exceptions.helpers.no\_match\_error module
+-------------------------------------------------
+
+.. automodule:: yumcha.exceptions.helpers.no_match_error
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+yumcha.exceptions.helpers.phonotactic\_error module
+---------------------------------------------------
+
+.. automodule:: yumcha.exceptions.helpers.phonotactic_error
+   :members:
+   :show-inheritance:
+   :undoc-members:

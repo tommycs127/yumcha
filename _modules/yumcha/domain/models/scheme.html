@@ -1,0 +1,192 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>yumcha.domain.models.scheme &mdash; yumcha  documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/dark_mode_js/default_dark.js?v=fd565c74"></script>
+      <script src="../../../../_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            yumcha
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../modules.html">yumcha</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">yumcha</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">yumcha.domain.models.scheme</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for yumcha.domain.models.scheme</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Scheme domain model representing a compiled transcription or orthographic scheme."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">...core.cluster_canonicalizer</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClusterCanonicalizer</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">...core.pattern_tuple_indexer</span><span class="w"> </span><span class="kn">import</span> <span class="n">PatternTupleIndexer</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">...core.relation_indexer</span><span class="w"> </span><span class="kn">import</span> <span class="n">RelationIndexer</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">...core.tokenizer</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tokenizer</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..primitives.negative_pattern_tuple</span><span class="w"> </span><span class="kn">import</span> <span class="n">NegativePatternTuple</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..primitives.pattern_tuple</span><span class="w"> </span><span class="kn">import</span> <span class="n">PatternTuple</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..primitives.relations</span><span class="w"> </span><span class="kn">import</span> <span class="n">Relations</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..primitives.representation</span><span class="w"> </span><span class="kn">import</span> <span class="n">Representation</span><span class="p">,</span> <span class="n">RepresentationConstructor</span>
+
+
+<div class="viewcode-block" id="Scheme">
+<a class="viewcode-back" href="../../../../yumcha.domain.models.html#yumcha.domain.models.scheme.Scheme">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Scheme</span><span class="p">[</span><span class="n">Representation_co</span><span class="p">:</span> <span class="n">Representation</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Immutable compiled specification mapping intermediate and scheme spaces.</span>
+
+<span class="sd">    Holds field definitions, index partitions, slot domains, directional</span>
+<span class="sd">    relations, forward/reverse negative sequences (explicit and implicit),</span>
+<span class="sd">    canonicalizer, tokenizers, and relation/negation indexers.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        id: Unique identifier of the scheme specification.</span>
+<span class="sd">        cls: Constructor used to instantiate scheme representation objects.</span>
+<span class="sd">        intermediate_fields: Ordered field names for the intermediate layer.</span>
+<span class="sd">        intermediate_index_partitions: Per-slot index partitions mapping</span>
+<span class="sd">            intermediate slots to scheme slots.</span>
+<span class="sd">        intermediate_domains: Per-slot `frozenset` vocabularies for intermediate</span>
+<span class="sd">            slots.</span>
+<span class="sd">        fields: Ordered field names for the scheme layer.</span>
+<span class="sd">        index_partitions: Per-slot index partitions for scheme slots.</span>
+<span class="sd">        domains: Per-slot `frozenset` vocabularies for scheme slots.</span>
+<span class="sd">        relations: Relation collection ordered by intermediate pattern tuple</span>
+<span class="sd">            weight and mask.</span>
+<span class="sd">        negative_forward_sequences: Forbidden intermediate `PatternTuple`</span>
+<span class="sd">            sequences.</span>
+<span class="sd">        negative_reverse_sequences: Forbidden scheme `PatternTuple` sequences.</span>
+<span class="sd">        implicit_negative_forward_sequences: Implicitly forbidden intermediate</span>
+<span class="sd">            `NegativePatternTuple` sequences.</span>
+<span class="sd">        implicit_negative_reverse_sequences: Implicitly forbidden scheme</span>
+<span class="sd">            `NegativePatternTuple` sequences.</span>
+<span class="sd">        canonicalizer: `ClusterCanonicalizer` for normalizing scheme strings.</span>
+<span class="sd">        intermediate_tokenizer: `Tokenizer` for segmenting intermediate strings.</span>
+<span class="sd">        tokenizer: `Tokenizer` for segmenting scheme strings.</span>
+<span class="sd">        relation_indexer: `RelationIndexer` over scheme `relations`.</span>
+<span class="sd">        intermediate_negation_indexer: `PatternTupleIndexer` over forward</span>
+<span class="sd">            negative sequences.</span>
+<span class="sd">        negation_indexer: `PatternTupleIndexer` over reverse negative sequences.</span>
+<span class="sd">    """</span>
+
+    <span class="nb">id</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="bp">cls</span><span class="p">:</span> <span class="n">RepresentationConstructor</span><span class="p">[</span><span class="n">Representation_co</span><span class="p">]</span>
+
+    <span class="n">intermediate_fields</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+    <span class="n">intermediate_index_partitions</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">frozenset</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span>
+    <span class="n">intermediate_domains</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">frozenset</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span>
+
+    <span class="n">fields</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+    <span class="n">index_partitions</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">frozenset</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span>
+    <span class="n">domains</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">frozenset</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span>
+
+    <span class="n">relations</span><span class="p">:</span> <span class="n">Relations</span>
+
+    <span class="n">negative_forward_sequences</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">PatternTuple</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+    <span class="n">negative_reverse_sequences</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">PatternTuple</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+
+    <span class="n">implicit_negative_forward_sequences</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">NegativePatternTuple</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+    <span class="n">implicit_negative_reverse_sequences</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">NegativePatternTuple</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+
+    <span class="n">canonicalizer</span><span class="p">:</span> <span class="n">ClusterCanonicalizer</span>
+
+    <span class="n">intermediate_tokenizer</span><span class="p">:</span> <span class="n">Tokenizer</span>
+    <span class="n">tokenizer</span><span class="p">:</span> <span class="n">Tokenizer</span>
+
+    <span class="n">relation_indexer</span><span class="p">:</span> <span class="n">RelationIndexer</span>
+
+    <span class="n">intermediate_negation_indexer</span><span class="p">:</span> <span class="n">PatternTupleIndexer</span>
+    <span class="n">negation_indexer</span><span class="p">:</span> <span class="n">PatternTupleIndexer</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, tommycs127.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,29 @@
+yumcha.domain.primitives.directives package
+===========================================
+
+Subpackages
+-----------
+
+.. toctree::
+   :maxdepth: 4
+
+   yumcha.domain.primitives.directives.scheme
+
+Submodules
+----------
+
+yumcha.domain.primitives.directives.phonology module
+----------------------------------------------------
+
+.. automodule:: yumcha.domain.primitives.directives.phonology
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+Module contents
+---------------
+
+.. automodule:: yumcha.domain.primitives.directives
+   :members:
+   :show-inheritance:
+   :undoc-members:

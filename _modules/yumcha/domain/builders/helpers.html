@@ -1,0 +1,189 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>yumcha.domain.builders.helpers &mdash; yumcha  documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/dark_mode_js/default_dark.js?v=fd565c74"></script>
+      <script src="../../../../_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            yumcha
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../modules.html">yumcha</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">yumcha</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">yumcha.domain.builders.helpers</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for yumcha.domain.builders.helpers</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Shared conversion and normalization helpers for building domain specs."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">unicodedata</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">..primitives.pattern_tuple</span><span class="w"> </span><span class="kn">import</span> <span class="n">PatternTuple</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..primitives.relation</span><span class="w"> </span><span class="kn">import</span> <span class="n">Relation</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..primitives.relations</span><span class="w"> </span><span class="kn">import</span> <span class="n">Relations</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Set</span> <span class="k">as</span> <span class="n">AbstractSet</span>
+
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..primitives.directives</span><span class="w"> </span><span class="kn">import</span> <span class="n">SchemeDirective</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..primitives.pattern</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pattern</span>
+
+
+<div class="viewcode-block" id="normalize_domains">
+<a class="viewcode-back" href="../../../../yumcha.domain.builders.html#yumcha.domain.builders.helpers.normalize_domains">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">normalize_domains</span><span class="p">(</span>
+    <span class="n">domains</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">AbstractSet</span><span class="p">[</span><span class="nb">str</span><span class="p">]],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">frozenset</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Normalize each pattern in each character domain to NFD form.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        domains: Sequence of character domains, where each domain yields</span>
+<span class="sd">            pattern strings.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Tuple of frozen sets containing NFD-normalized pattern strings for each</span>
+<span class="sd">        domain.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span>
+        <span class="nb">frozenset</span><span class="p">(</span><span class="n">unicodedata</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s2">"NFD"</span><span class="p">,</span> <span class="n">pattern</span><span class="p">)</span> <span class="k">for</span> <span class="n">pattern</span> <span class="ow">in</span> <span class="n">domain</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">domain</span> <span class="ow">in</span> <span class="n">domains</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="to_relations">
+<a class="viewcode-back" href="../../../../yumcha.domain.builders.html#yumcha.domain.builders.helpers.to_relations">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">to_relations</span><span class="p">(</span>
+    <span class="n">relations</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">SchemeDirective</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Pattern</span><span class="p">],</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Pattern</span><span class="p">]]],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Relations</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Convert raw relation tuples into a `Relations` collection.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        relations: Sequence of `(directive, intermediate_patterns,</span>
+<span class="sd">            scheme_patterns)` tuples to wrap as `Relation` objects.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        A `Relations` instance built from the converted `Relation` entries.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">Relations</span><span class="p">(</span>
+        <span class="nb">tuple</span><span class="p">(</span>
+            <span class="n">Relation</span><span class="p">(</span>
+                <span class="n">directive</span><span class="p">,</span>
+                <span class="n">PatternTuple</span><span class="p">(</span><span class="n">intermediate_tuple</span><span class="p">),</span>
+                <span class="n">PatternTuple</span><span class="p">(</span><span class="n">scheme_tuple</span><span class="p">),</span>
+            <span class="p">)</span>
+            <span class="k">for</span> <span class="n">directive</span><span class="p">,</span> <span class="n">intermediate_tuple</span><span class="p">,</span> <span class="n">scheme_tuple</span> <span class="ow">in</span> <span class="n">relations</span>
+        <span class="p">)</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="to_pattern_tuples">
+<a class="viewcode-back" href="../../../../yumcha.domain.builders.html#yumcha.domain.builders.helpers.to_pattern_tuples">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">to_pattern_tuples</span><span class="p">(</span>
+    <span class="n">pattern_tuples</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="n">Pattern</span><span class="p">]],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">PatternTuple</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Convert nested pattern sequences into a tuple of `PatternTuple`s.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        pattern_tuples: Sequence of pattern sequences to wrap.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Tuple of `PatternTuple` instances in input order.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">PatternTuple</span><span class="p">(</span><span class="n">pattern_tuple</span><span class="p">)</span> <span class="k">for</span> <span class="n">pattern_tuple</span> <span class="ow">in</span> <span class="n">pattern_tuples</span><span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, tommycs127.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

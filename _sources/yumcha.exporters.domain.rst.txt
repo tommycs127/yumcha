@@ -1,0 +1,13 @@
+yumcha.exporters.domain namespace
+=================================
+
+.. py:module:: yumcha.exporters.domain
+
+Subpackages
+-----------
+
+.. toctree::
+   :maxdepth: 4
+
+   yumcha.exporters.domain.primitives
+   yumcha.exporters.domain.wrappers

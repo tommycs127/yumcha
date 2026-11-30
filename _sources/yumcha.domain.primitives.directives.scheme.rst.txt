@@ -1,0 +1,21 @@
+yumcha.domain.primitives.directives.scheme package
+==================================================
+
+Submodules
+----------
+
+yumcha.domain.primitives.directives.scheme.bases module
+-------------------------------------------------------
+
+.. automodule:: yumcha.domain.primitives.directives.scheme.bases
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+Module contents
+---------------
+
+.. automodule:: yumcha.domain.primitives.directives.scheme
+   :members:
+   :show-inheritance:
+   :undoc-members:

@@ -1,0 +1,23 @@
+yumcha.loaders namespace
+========================
+
+.. py:module:: yumcha.loaders
+
+Subpackages
+-----------
+
+.. toctree::
+   :maxdepth: 4
+
+   yumcha.loaders.tsv
+
+Submodules
+----------
+
+yumcha.loaders.exceptions module
+--------------------------------
+
+.. automodule:: yumcha.loaders.exceptions
+   :members:
+   :show-inheritance:
+   :undoc-members:

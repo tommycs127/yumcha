@@ -1,0 +1,556 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>yumcha.exporters.tsv.multiprocessing &mdash; yumcha  documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/dark_mode_css/general.css?v=c0a7eb24" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/dark_mode_css/dark.css?v=70edf1c7" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/dark_mode_js/default_dark.js?v=fd565c74"></script>
+      <script src="../../../../_static/dark_mode_js/theme_switcher.js?v=358d3910"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            yumcha
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../modules.html">yumcha</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">yumcha</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+          <li class="breadcrumb-item"><a href="../tsv.html">yumcha.exporters.tsv</a></li>
+      <li class="breadcrumb-item active">yumcha.exporters.tsv.multiprocessing</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for yumcha.exporters.tsv.multiprocessing</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Parallel export of language phonology and scheme mappings to TSV files.</span>
+
+<span class="sd">Enumerates phonology and scheme domain combinations in bounded batches,</span>
+<span class="sd">converts representations in both directions across worker processes, and</span>
+<span class="sd">aggregates `DataCell` rows into a tab-separated output table. Each worker</span>
+<span class="sd">reloads the language and scheme from TSV specifications so dynamically</span>
+<span class="sd">generated representation classes and callables do not need to be pickled.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProcessPoolExecutor</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">islice</span><span class="p">,</span> <span class="n">product</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">prod</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">...exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">IntendedResolutionError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">...loaders.tsv</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_language</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..domain.primitives.datacell</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataCell</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..domain.wrappers.progress_bar</span><span class="w"> </span><span class="kn">import</span> <span class="n">wrap_progress</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.helpers</span><span class="w"> </span><span class="kn">import</span> <span class="n">join_combination</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">...domain.models.scheme</span><span class="w"> </span><span class="kn">import</span> <span class="n">Scheme</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">...domain.primitives.directives</span><span class="w"> </span><span class="kn">import</span> <span class="n">SchemeDirective</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">...domain.primitives.representation</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+        <span class="n">PhonologyRepresentation</span><span class="p">,</span>
+        <span class="n">SchemeRepresentation</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">...language</span><span class="w"> </span><span class="kn">import</span> <span class="n">Language</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">..domain.wrappers.progress_bar</span><span class="w"> </span><span class="kn">import</span> <span class="n">ProgressBarWrapper</span>
+
+
+<span class="n">_WORKER_LANGUAGE</span><span class="p">:</span> <span class="n">Language</span><span class="p">[</span><span class="n">PhonologyRepresentation</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="n">_WORKER_SCHEME_ID</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_init_worker</span><span class="p">(</span>
+    <span class="n">language_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">scheme_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">data_directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">phonology_file_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">schemes_folder_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Initialize per-process language and scheme state from TSV sources.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        language_id: Identifier of the language to load.</span>
+<span class="sd">        scheme_id: Identifier of the scheme to load.</span>
+<span class="sd">        data_directory: Optional directory containing language TSV files, or</span>
+<span class="sd">            `None` to use package resources.</span>
+<span class="sd">        phonology_file_name: Filename of the phonology TSV file.</span>
+<span class="sd">        schemes_folder_name: Folder name containing scheme TSV files.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ReadError: If a required TSV resource cannot be read.</span>
+<span class="sd">        ParseError: If a TSV resource cannot be parsed or compiled.</span>
+<span class="sd">    """</span>
+    <span class="k">global</span> <span class="n">_WORKER_LANGUAGE</span>
+    <span class="k">global</span> <span class="n">_WORKER_SCHEME_ID</span>
+
+    <span class="n">_WORKER_LANGUAGE</span> <span class="o">=</span> <span class="n">load_language</span><span class="p">(</span>
+        <span class="n">language_id</span><span class="p">,</span>
+        <span class="n">schemes_to_load</span><span class="o">=</span><span class="p">[</span><span class="n">scheme_id</span><span class="p">],</span>
+        <span class="n">directory</span><span class="o">=</span><span class="n">data_directory</span><span class="p">,</span>
+        <span class="n">phonology_file_name</span><span class="o">=</span><span class="n">phonology_file_name</span><span class="p">,</span>
+        <span class="n">schemes_folder_name</span><span class="o">=</span><span class="n">schemes_folder_name</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">_WORKER_SCHEME_ID</span> <span class="o">=</span> <span class="n">scheme_id</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_iter_batches</span><span class="p">(</span>
+    <span class="n">iterable</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]],</span>
+    <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]]]:</span>
+<span class="w">    </span><span class="sd">"""Yield bounded batches of up to `batch_size` tuples from `iterable`.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        iterable: Source iterable yielding token tuples.</span>
+<span class="sd">        batch_size: Maximum number of items per batch.</span>
+
+<span class="sd">    Yields:</span>
+<span class="sd">        Lists of up to `batch_size` tuples consumed lazily from `iterable`.</span>
+<span class="sd">    """</span>
+    <span class="n">iterator</span> <span class="o">=</span> <span class="nb">iter</span><span class="p">(</span><span class="n">iterable</span><span class="p">)</span>
+
+    <span class="k">while</span> <span class="n">batch</span> <span class="o">:=</span> <span class="nb">list</span><span class="p">(</span><span class="n">islice</span><span class="p">(</span><span class="n">iterator</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">)):</span>
+        <span class="k">yield</span> <span class="n">batch</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_batch_count</span><span class="p">(</span><span class="n">total</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the ceiling batch count for `total` items at `batch_size`.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        total: Total number of items.</span>
+<span class="sd">        batch_size: Maximum items per batch.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Number of batches needed for `total` items, or `0` when `total == 0`.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ZeroDivisionError: If `batch_size` is `0`.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">total</span> <span class="o">+</span> <span class="n">batch_size</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="n">batch_size</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_worker_forward</span><span class="p">(</span>
+    <span class="n">combinations</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">SchemeDirective</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Convert phonology combinations to scheme representations in a worker.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        combinations: Batch of phonology slot combinations to convert.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        List of `(intermediate_str, scheme_str, directive)` tuples, with</span>
+<span class="sd">        `scheme_str` and `directive` set to `None` when conversion raises</span>
+<span class="sd">        `IntendedResolutionError`.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        RuntimeError: If `_init_worker` has not populated worker state or if an</span>
+<span class="sd">            unexpected conversion exception occurs.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">_WORKER_LANGUAGE</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">_WORKER_SCHEME_ID</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Worker has not been initialized."</span><span class="p">)</span>
+
+    <span class="n">_join_combination</span> <span class="o">=</span> <span class="n">join_combination</span>
+
+    <span class="n">results</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">SchemeDirective</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">combination</span> <span class="ow">in</span> <span class="n">combinations</span><span class="p">:</span>
+        <span class="n">intermediate_str</span> <span class="o">=</span> <span class="n">_join_combination</span><span class="p">(</span><span class="n">combination</span><span class="p">)</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">_WORKER_LANGUAGE</span><span class="o">.</span><span class="n">convert_to_scheme</span><span class="p">(</span>
+                <span class="n">intermediate_str</span><span class="p">,</span>
+                <span class="n">scheme_id</span><span class="o">=</span><span class="n">_WORKER_SCHEME_ID</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="p">(</span>
+                    <span class="n">intermediate_str</span><span class="p">,</span>
+                    <span class="nb">str</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">representation</span><span class="p">),</span>
+                    <span class="n">result</span><span class="o">.</span><span class="n">directive</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
+        <span class="k">except</span> <span class="n">IntendedResolutionError</span><span class="p">:</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">intermediate_str</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Error processing phonology combination </span><span class="si">{</span><span class="n">combination</span><span class="si">!r}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+
+    <span class="k">return</span> <span class="n">results</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_worker_reverse</span><span class="p">(</span>
+    <span class="n">combinations</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="n">SchemeDirective</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""Convert scheme combinations back to intermediate strings in a worker.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        combinations: Batch of scheme slot combinations to convert.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        List of `(intermediate_str, scheme_str, directive)` tuples for</span>
+<span class="sd">        combinations that convert without raising `IntendedResolutionError`.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        RuntimeError: If `_init_worker` has not populated worker state or if an</span>
+<span class="sd">            unexpected conversion exception occurs.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">_WORKER_LANGUAGE</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">_WORKER_SCHEME_ID</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Worker has not been initialized."</span><span class="p">)</span>
+
+    <span class="n">_join_combination</span> <span class="o">=</span> <span class="n">join_combination</span>
+
+    <span class="n">results</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="n">SchemeDirective</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">combination</span> <span class="ow">in</span> <span class="n">combinations</span><span class="p">:</span>
+        <span class="n">scheme_str</span> <span class="o">=</span> <span class="n">_join_combination</span><span class="p">(</span><span class="n">combination</span><span class="p">)</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">_WORKER_LANGUAGE</span><span class="o">.</span><span class="n">convert_to_intermediate</span><span class="p">(</span>
+                <span class="n">scheme_str</span><span class="p">,</span>
+                <span class="n">scheme_id</span><span class="o">=</span><span class="n">_WORKER_SCHEME_ID</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="k">except</span> <span class="n">IntendedResolutionError</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Error processing scheme combination </span><span class="si">{</span><span class="n">combination</span><span class="si">!r}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+
+        <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="p">(</span>
+                <span class="nb">str</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">representation</span><span class="p">),</span>
+                <span class="n">scheme_str</span><span class="p">,</span>
+                <span class="n">result</span><span class="o">.</span><span class="n">directive</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">results</span>
+
+
+<div class="viewcode-block" id="export_language">
+<a class="viewcode-back" href="../../../../yumcha.exporters.tsv.html#yumcha.exporters.tsv.multiprocessing.export_language">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">export_language</span><span class="p">(</span>
+    <span class="n">language</span><span class="p">:</span> <span class="n">Language</span><span class="p">[</span><span class="n">PhonologyRepresentation</span><span class="p">],</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">output_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">progress_bar</span><span class="p">:</span> <span class="n">ProgressBarWrapper</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">show_subprogress_bar</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">show_subprogress_desc</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">max_workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2_000</span><span class="p">,</span>
+    <span class="n">data_directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">phonology_file_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"phonology.tsv"</span><span class="p">,</span>
+    <span class="n">schemes_folder_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"schemes"</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Export `language` phonology and registered schemes to a UTF-8 TSV file.</span>
+
+<span class="sd">    Processes each registered scheme in parallel batches via</span>
+<span class="sd">    `cross_join_scheme`, collects formatted `DataCell` values per</span>
+<span class="sd">    intermediate representation, and writes `[language.name, *scheme_ids]`</span>
+<span class="sd">    followed by each intermediate row.</span>
+
+<span class="sd">    Progress bar is useful for displaying progress during large exports,</span>
+<span class="sd">    but note that it may slow down performance.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        language: Compiled `Language` providing the phonology and registered</span>
+<span class="sd">            schemes.</span>
+<span class="sd">        output_path: Destination file path for the output TSV table.</span>
+<span class="sd">        progress_bar: Optional `tqdm`-style progress bar factory.</span>
+<span class="sd">        show_subprogress_bar: Whether to pass `progress_bar` into</span>
+<span class="sd">            `cross_join_scheme` for batch progress. Defaults to `True`.</span>
+<span class="sd">        show_subprogress_desc: Whether to show descriptions on batch progress</span>
+<span class="sd">            bars. Defaults to `True`.</span>
+<span class="sd">        max_workers: Maximum worker processes for `ProcessPoolExecutor`, or</span>
+<span class="sd">            `None` for the executor default.</span>
+<span class="sd">        batch_size: Maximum combinations per worker batch. Must be at least</span>
+<span class="sd">            `1`. Defaults to `2_000`.</span>
+<span class="sd">        data_directory: Root directory containing language TSV files, or</span>
+<span class="sd">            `None` to use package resources.</span>
+<span class="sd">        phonology_file_name: Filename of the phonology TSV file. Defaults to</span>
+<span class="sd">            `"phonology.tsv"`.</span>
+<span class="sd">        schemes_folder_name: Folder name containing scheme TSV files. Defaults</span>
+<span class="sd">            to `"schemes"`.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: If `batch_size` is less than `1` or a `DataCell` rejects a</span>
+<span class="sd">            converted string.</span>
+<span class="sd">        RuntimeError: If an unexpected conversion error occurs in a worker.</span>
+<span class="sd">        OSError: If `output_path` cannot be opened or written.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">batch_size</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"batch_size must be at least 1."</span><span class="p">)</span>
+
+    <span class="n">scheme_ids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">rows</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+
+    <span class="n">phonology</span> <span class="o">=</span> <span class="n">language</span><span class="o">.</span><span class="n">phonology</span>
+    <span class="n">phonology_domains</span> <span class="o">=</span> <span class="p">[</span><span class="nb">sorted</span><span class="p">(</span><span class="n">domain</span><span class="p">)</span> <span class="k">for</span> <span class="n">domain</span> <span class="ow">in</span> <span class="n">phonology</span><span class="o">.</span><span class="n">total_domains</span><span class="p">]</span>
+    <span class="n">phonology_total</span> <span class="o">=</span> <span class="n">prod</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">domain</span><span class="p">)</span> <span class="k">for</span> <span class="n">domain</span> <span class="ow">in</span> <span class="n">phonology</span><span class="o">.</span><span class="n">total_domains</span><span class="p">)</span>
+
+    <span class="n">language_id</span> <span class="o">=</span> <span class="n">phonology</span><span class="o">.</span><span class="n">id</span>
+
+    <span class="c1"># ProcessPoolExecutor arguments must be serializable.</span>
+    <span class="n">directory_arg</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">data_directory</span><span class="p">)</span> <span class="k">if</span> <span class="n">data_directory</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">scheme_desc_fn</span><span class="p">(</span><span class="n">scheme_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"Exporting scheme </span><span class="si">{</span><span class="n">scheme_id</span><span class="si">!r}</span><span class="s2">"</span>
+
+    <span class="n">subprogress_bar</span> <span class="o">=</span> <span class="n">progress_bar</span> <span class="k">if</span> <span class="n">show_subprogress_bar</span> <span class="k">else</span> <span class="kc">None</span>
+
+    <span class="k">for</span> <span class="n">scheme_id</span> <span class="ow">in</span> <span class="n">wrap_progress</span><span class="p">(</span>
+        <span class="n">iterable</span><span class="o">=</span><span class="n">language</span><span class="o">.</span><span class="n">_schemes</span><span class="p">,</span>
+        <span class="n">wrapper</span><span class="o">=</span><span class="n">progress_bar</span><span class="p">,</span>
+        <span class="n">desc</span><span class="o">=</span><span class="n">scheme_desc_fn</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="n">scheme_ids</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">scheme_id</span><span class="p">)</span>
+        <span class="n">scheme</span> <span class="o">=</span> <span class="n">language</span><span class="o">.</span><span class="n">_schemes</span><span class="p">[</span><span class="n">scheme_id</span><span class="p">]</span>
+
+        <span class="n">cross_product</span> <span class="o">=</span> <span class="n">cross_join_scheme</span><span class="p">(</span>
+            <span class="n">language_id</span><span class="o">=</span><span class="n">language_id</span><span class="p">,</span>
+            <span class="n">data_directory</span><span class="o">=</span><span class="n">directory_arg</span><span class="p">,</span>
+            <span class="n">phonology_file_name</span><span class="o">=</span><span class="n">phonology_file_name</span><span class="p">,</span>
+            <span class="n">schemes_folder_name</span><span class="o">=</span><span class="n">schemes_folder_name</span><span class="p">,</span>
+            <span class="n">phonology_domains</span><span class="o">=</span><span class="n">phonology_domains</span><span class="p">,</span>
+            <span class="n">phonology_total</span><span class="o">=</span><span class="n">phonology_total</span><span class="p">,</span>
+            <span class="n">scheme</span><span class="o">=</span><span class="n">scheme</span><span class="p">,</span>
+            <span class="n">progress_bar</span><span class="o">=</span><span class="n">subprogress_bar</span><span class="p">,</span>
+            <span class="n">show_desc</span><span class="o">=</span><span class="n">show_subprogress_desc</span><span class="p">,</span>
+            <span class="n">max_workers</span><span class="o">=</span><span class="n">max_workers</span><span class="p">,</span>
+            <span class="n">batch_size</span><span class="o">=</span><span class="n">batch_size</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">intermediate</span><span class="p">,</span> <span class="n">scheme_cell</span> <span class="ow">in</span> <span class="n">cross_product</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">rows</span><span class="p">[</span><span class="n">intermediate</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">scheme_cell</span><span class="p">))</span>
+
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span>
+        <span class="n">output_path</span><span class="p">,</span>
+        <span class="n">mode</span><span class="o">=</span><span class="s2">"w"</span><span class="p">,</span>
+        <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span>
+        <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+    <span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
+        <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">writer</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">delimiter</span><span class="o">=</span><span class="s2">"</span><span class="se">\t</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">writer</span><span class="o">.</span><span class="n">writerow</span><span class="p">([</span><span class="n">language</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="o">*</span><span class="n">scheme_ids</span><span class="p">])</span>
+        <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span>
+            <span class="p">[</span><span class="n">intermediate</span><span class="p">,</span> <span class="o">*</span><span class="n">cell_strings</span><span class="p">]</span> <span class="k">for</span> <span class="n">intermediate</span><span class="p">,</span> <span class="n">cell_strings</span> <span class="ow">in</span> <span class="n">rows</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="cross_join_scheme">
+<a class="viewcode-back" href="../../../../yumcha.exporters.tsv.html#yumcha.exporters.tsv.multiprocessing.cross_join_scheme">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">cross_join_scheme</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">language_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">data_directory</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">phonology_file_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">schemes_folder_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">phonology_domains</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]],</span>
+    <span class="n">phonology_total</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">scheme</span><span class="p">:</span> <span class="n">Scheme</span><span class="p">[</span><span class="n">SchemeRepresentation</span><span class="p">],</span>
+    <span class="n">progress_bar</span><span class="p">:</span> <span class="n">ProgressBarWrapper</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">show_desc</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">max_workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2_000</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">DataCell</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Cross-join phonology and scheme combinations in worker processes.</span>
+
+<span class="sd">    Runs a forward pass over `product(*phonology_domains)` to create a</span>
+<span class="sd">    `DataCell` for every joined intermediate string, then runs a reverse pass</span>
+<span class="sd">    over `product(*scheme.domains)` to attach reverse-converted scheme strings</span>
+<span class="sd">    to matching intermediate `DataCell`s.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        language_id: Identifier of the language loaded in each worker.</span>
+<span class="sd">        data_directory: Optional directory containing language TSV files, or</span>
+<span class="sd">            `None` to use package resources.</span>
+<span class="sd">        phonology_file_name: Filename of the phonology TSV file.</span>
+<span class="sd">        schemes_folder_name: Folder name containing scheme TSV files.</span>
+<span class="sd">        phonology_domains: Per-slot sequences of phonology domain symbols.</span>
+<span class="sd">        phonology_total: Total combination count for `phonology_domains`.</span>
+<span class="sd">        scheme: Target scheme providing `id` and `domains`.</span>
+<span class="sd">        progress_bar: Optional `tqdm`-style progress bar factory.</span>
+<span class="sd">        show_desc: Whether to show pass descriptions on batch progress bars.</span>
+<span class="sd">            Defaults to `False`.</span>
+<span class="sd">        max_workers: Maximum worker processes for `ProcessPoolExecutor`, or</span>
+<span class="sd">            `None` for the executor default.</span>
+<span class="sd">        batch_size: Maximum combinations per worker batch. Must be at least</span>
+<span class="sd">            `1`. Defaults to `2_000`.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Mapping from joined intermediate strings to populated `DataCell`s.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: If `batch_size` is less than `1` or a `DataCell` rejects a</span>
+<span class="sd">            converted string.</span>
+<span class="sd">        RuntimeError: If an unexpected conversion error occurs in a worker.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">batch_size</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"batch_size must be at least 1."</span><span class="p">)</span>
+
+    <span class="n">phonology_domains</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">domain</span><span class="p">)</span> <span class="k">for</span> <span class="n">domain</span> <span class="ow">in</span> <span class="n">phonology_domains</span><span class="p">)</span>
+
+    <span class="n">cross_product</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">DataCell</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">scheme_id</span> <span class="o">=</span> <span class="n">scheme</span><span class="o">.</span><span class="n">id</span>
+    <span class="n">scheme_total</span> <span class="o">=</span> <span class="n">prod</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">domain</span><span class="p">)</span> <span class="k">for</span> <span class="n">domain</span> <span class="ow">in</span> <span class="n">scheme</span><span class="o">.</span><span class="n">domains</span><span class="p">)</span>
+
+    <span class="n">phonology_batches</span> <span class="o">=</span> <span class="n">_iter_batches</span><span class="p">(</span>
+        <span class="n">product</span><span class="p">(</span><span class="o">*</span><span class="n">phonology_domains</span><span class="p">),</span>
+        <span class="n">batch_size</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">scheme_batches</span> <span class="o">=</span> <span class="n">_iter_batches</span><span class="p">(</span>
+        <span class="n">product</span><span class="p">(</span><span class="o">*</span><span class="n">scheme</span><span class="o">.</span><span class="n">domains</span><span class="p">),</span>
+        <span class="n">batch_size</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">phonology_batch_total</span> <span class="o">=</span> <span class="n">_batch_count</span><span class="p">(</span><span class="n">phonology_total</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">)</span>
+    <span class="n">scheme_batch_total</span> <span class="o">=</span> <span class="n">_batch_count</span><span class="p">(</span><span class="n">scheme_total</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">)</span>
+
+    <span class="k">with</span> <span class="n">ProcessPoolExecutor</span><span class="p">(</span>
+        <span class="n">max_workers</span><span class="o">=</span><span class="n">max_workers</span><span class="p">,</span>
+        <span class="n">initializer</span><span class="o">=</span><span class="n">_init_worker</span><span class="p">,</span>
+        <span class="n">initargs</span><span class="o">=</span><span class="p">(</span>
+            <span class="n">language_id</span><span class="p">,</span>
+            <span class="n">scheme_id</span><span class="p">,</span>
+            <span class="n">data_directory</span><span class="p">,</span>
+            <span class="n">phonology_file_name</span><span class="p">,</span>
+            <span class="n">schemes_folder_name</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">)</span> <span class="k">as</span> <span class="n">executor</span><span class="p">:</span>
+        <span class="n">forward_results</span> <span class="o">=</span> <span class="n">executor</span><span class="o">.</span><span class="n">map</span><span class="p">(</span>
+            <span class="n">_worker_forward</span><span class="p">,</span>
+            <span class="n">wrap_progress</span><span class="p">(</span>
+                <span class="n">iterable</span><span class="o">=</span><span class="n">phonology_batches</span><span class="p">,</span>
+                <span class="n">wrapper</span><span class="o">=</span><span class="n">progress_bar</span><span class="p">,</span>
+                <span class="n">total</span><span class="o">=</span><span class="n">phonology_batch_total</span><span class="p">,</span>
+                <span class="n">desc</span><span class="o">=</span><span class="p">(</span><span class="s2">"Processing intermediate combinations"</span> <span class="k">if</span> <span class="n">show_desc</span> <span class="k">else</span> <span class="kc">None</span><span class="p">),</span>
+                <span class="n">leave</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="n">chunksize</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">batch_results</span> <span class="ow">in</span> <span class="n">forward_results</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">intermediate_str</span><span class="p">,</span> <span class="n">scheme_str</span><span class="p">,</span> <span class="n">directive</span> <span class="ow">in</span> <span class="n">batch_results</span><span class="p">:</span>
+                <span class="n">cell</span> <span class="o">=</span> <span class="n">DataCell</span><span class="p">()</span>
+
+                <span class="k">if</span> <span class="n">scheme_str</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">directive</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">cell</span><span class="o">.</span><span class="n">add_string</span><span class="p">(</span><span class="n">scheme_str</span><span class="p">,</span> <span class="n">directive</span><span class="p">)</span>
+
+                <span class="n">cross_product</span><span class="p">[</span><span class="n">intermediate_str</span><span class="p">]</span> <span class="o">=</span> <span class="n">cell</span>
+
+        <span class="n">reverse_results</span> <span class="o">=</span> <span class="n">executor</span><span class="o">.</span><span class="n">map</span><span class="p">(</span>
+            <span class="n">_worker_reverse</span><span class="p">,</span>
+            <span class="n">wrap_progress</span><span class="p">(</span>
+                <span class="n">iterable</span><span class="o">=</span><span class="n">scheme_batches</span><span class="p">,</span>
+                <span class="n">wrapper</span><span class="o">=</span><span class="n">progress_bar</span><span class="p">,</span>
+                <span class="n">total</span><span class="o">=</span><span class="n">scheme_batch_total</span><span class="p">,</span>
+                <span class="n">desc</span><span class="o">=</span><span class="p">(</span><span class="s2">"Processing scheme combinations"</span> <span class="k">if</span> <span class="n">show_desc</span> <span class="k">else</span> <span class="kc">None</span><span class="p">),</span>
+                <span class="n">leave</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="n">chunksize</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">batch_results</span> <span class="ow">in</span> <span class="n">reverse_results</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">intermediate_str</span><span class="p">,</span> <span class="n">scheme_str</span><span class="p">,</span> <span class="n">directive</span> <span class="ow">in</span> <span class="n">batch_results</span><span class="p">:</span>
+                <span class="n">cell</span> <span class="o">=</span> <span class="n">cross_product</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">intermediate_str</span><span class="p">)</span>
+
+                <span class="k">if</span> <span class="n">cell</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="k">continue</span>
+
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">cell</span><span class="o">.</span><span class="n">add_string</span><span class="p">(</span><span class="n">scheme_str</span><span class="p">,</span> <span class="n">directive</span><span class="p">)</span>
+                <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                        <span class="sa">f</span><span class="s2">"Error converting string </span><span class="si">{</span><span class="n">scheme_str</span><span class="si">!r}</span><span class="s2"> "</span>
+                        <span class="sa">f</span><span class="s2">"from scheme </span><span class="si">{</span><span class="n">scheme_id</span><span class="si">!r}</span><span class="s2"> "</span>
+                        <span class="sa">f</span><span class="s2">"for intermediate </span><span class="si">{</span><span class="n">intermediate_str</span><span class="si">!r}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span>
+                    <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+
+    <span class="k">return</span> <span class="n">cross_product</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, tommycs127.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

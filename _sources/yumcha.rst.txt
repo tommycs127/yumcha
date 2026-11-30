@@ -1,0 +1,32 @@
+yumcha package
+==============
+
+Subpackages
+-----------
+
+.. toctree::
+   :maxdepth: 4
+
+   yumcha.cli
+   yumcha.exceptions
+   yumcha.loaders
+   yumcha.utils
+
+Submodules
+----------
+
+yumcha.language module
+----------------------
+
+.. automodule:: yumcha.language
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+Module contents
+---------------
+
+.. automodule:: yumcha
+   :members:
+   :show-inheritance:
+   :undoc-members:

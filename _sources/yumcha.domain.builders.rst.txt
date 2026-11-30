@@ -1,0 +1,45 @@
+yumcha.domain.builders package
+==============================
+
+Subpackages
+-----------
+
+.. toctree::
+   :maxdepth: 4
+
+   yumcha.domain.builders.precomputation
+
+Submodules
+----------
+
+yumcha.domain.builders.helpers module
+-------------------------------------
+
+.. automodule:: yumcha.domain.builders.helpers
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+yumcha.domain.builders.phonology module
+---------------------------------------
+
+.. automodule:: yumcha.domain.builders.phonology
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+yumcha.domain.builders.scheme module
+------------------------------------
+
+.. automodule:: yumcha.domain.builders.scheme
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+Module contents
+---------------
+
+.. automodule:: yumcha.domain.builders
+   :members:
+   :show-inheritance:
+   :undoc-members:
