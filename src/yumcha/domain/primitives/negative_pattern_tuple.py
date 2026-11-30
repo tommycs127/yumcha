@@ -1,6 +1,15 @@
 """Pattern tuple representing disallowed sequences with optional replacement suggestions."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from .pattern_tuple import PatternTuple
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+
+    from .pattern import Pattern
 
 
 class NegativePatternTuple(PatternTuple):
@@ -13,9 +22,8 @@ class NegativePatternTuple(PatternTuple):
 
     def __init__(
         self,
-        *args,
+        iterable: Iterable[Pattern],
         suggestion: PatternTuple | None = None,
-        **kwargs,
     ) -> None:
         """Initialize a negative pattern tuple and validate any suggestion.
 
@@ -29,7 +37,7 @@ class NegativePatternTuple(PatternTuple):
             ValueError: If `suggestion` is provided and its length or slot mask
                 differs from this tuple.
         """
-        super().__init__(*args, **kwargs)
+        super().__init__(iterable)
 
         if suggestion is not None:
             if len(suggestion) != len(self):
