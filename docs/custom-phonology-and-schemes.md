@@ -57,6 +57,9 @@ The `phonology.tsv` file defines the internal sound system (the intermediate rep
 - Valid values for each field
 - Valid, optional, or prohibited combinations
 
+> [!NOTE]
+> Field names for phonology are **case-sensitive**; avoid using uppercase letters.
+
 ### Header and Directives
 
 The first row is the header. The first cell (directive column) is left blank. Subsequent cells define intermediate field names.
@@ -88,7 +91,7 @@ Use `...` in a cell to leave the field unconstrained (i.e., as a wildcard).
 * 	...	...	...	˧
 ```
 
-### PatternTuple Rules
+### Pattern Definition Rules
 
 Every non-comment (`#`) and non-invalid (`x`) row in `phonology.tsv` **must contain exactly one concrete value**. Yumcha uses single-value rows to map values to their corresponding field position. Define phonologies using one-slot rows for each initial, nucleus, coda, and tone.
 
@@ -108,6 +111,19 @@ The header row in a scheme file is split into two parts:
 ```
 
 The left side of the `=` defines the scheme's field name. The right side defines which intermediate field(s) feed into it.
+
+> [!NOTE]
+> Field names for schemes are also **case-sensitive**; avoid using uppercase letters as well.
+
+#### Internal field names
+
+For a fully one-way scheme, an underscore (`_`) can be added before field names to indicate that they are unused and that surface constructions do not need to include them. For example:
+
+```tsv
+	initial	nucleus	coda	tone	initial=initial	nucleus=nucleus	coda=coda	_tone=tone
+```
+
+The header `_tone` means the `tone` field is unused. To construct a `Representation` object for this scheme, you can omit it from the constructor. For example, `Scheme(initial="g", nucleus="aa", coda="")` instead of `Scheme(initial="g", nucleus="aa", coda="", tone="")`.
 
 #### Header Rules and Validation
 
@@ -168,7 +184,9 @@ Each row after the header contains a directive in column 1, followed by intermed
 | `=`       | Bidirectional mapping (default for reversible rules) |
 | `>`       | Forward-only (mapping from intermediate to scheme)   |
 | `<`       | Reverse-only (mapping from scheme to intermediate)   |
-| `x`       | Invalid combination in the scheme                    |
+| `x=`      | Invalid bidirectional mapping in the scheme          |
+| `x>`      | Invalid forward mapping in the scheme                |
+| `x<`      | Invalid reverse mapping in the scheme                |
 | `#`       | Comment (ignored by the parser)                      |
 
 ## 7. Minimal Custom Language Example
@@ -185,7 +203,7 @@ Each row after the header contains a directive in column 1, followed by intermed
 * 	...	...	˩
 ```
 
-### `schemes/simplelatin.tsv`
+### `schemes/simple_roman.tsv`
 
 ```tsv
 	initial	nucleus	tone	initial=initial	nucleus=nucleus	tone=tone
@@ -214,31 +232,10 @@ print(list(lang.schemes))
 
 ```python
 # Parse a surface string into internal structures or convert between schemes
-parsed = lang.scheme_to_scheme("simplelatin", "paH")
-intermediate = lang.to_intermediate("simplelatin", "paH")
-converted = lang.to_scheme("another_scheme", intermediate)
+parsed = lang.convert_scheme_to_scheme("simple_roman", "paH")
+intermediate = lang.convert_to_intermediate("simple_roman", "paH")
+converted = lang.convert_to_scheme("another_scheme", intermediate)
 ```
-
-### Exporting Syllable Tables
-
-To verify coverage and inspect all generated combinations across your schemes, export a table:
-
-```python
-from yumcha.exporter import Exporter
-from yumcha.loader.tsv import load_language
-
-language_id = "my_language"
-directory = "/path/to"
-
-exporter = Exporter(
-    my_language,
-    loader_fn=load_language,
-    loader_args=(language_id, directory),
-)
-exporter.export("/path/to/my_syllable_table.tsv")
-```
-
-This outputs a TSV containing every valid intermediate combination, its mapped value in each scheme, and overall coverage metrics.
 
 ## 9. Troubleshooting Common Errors
 

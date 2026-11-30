@@ -10,5 +10,11 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = []
 
+[tool.setuptools.packages.find]
+where = ["src"]
+
 [tool.setuptools.package-data]
 "yumcha" = ["data/**/*.tsv"]
+
+[project.scripts]
+yumcha = "yumcha.cli:main"
