@@ -122,7 +122,7 @@ jobs:
 
           rm -f docs/source/modules.rst docs/source/yumcha*.rst
 
-          sphinx-apidoc --implicit-namespaces -o docs/source/ yumcha/
+          sphinx-apidoc --implicit-namespaces -o docs/source/ src/yumcha/
           sphinx-build -v -b html docs/source/ docs/build/html 2>&1 | tee sphinx-build.log
 
           touch docs/build/html/.nojekyll
