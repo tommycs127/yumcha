@@ -14,9 +14,9 @@ if TYPE_CHECKING:
 
     from ...domain.primitives.representation import PhonologyRepresentation
     from ...language import Language
-    from ..common import _CommonArgs
+    from ..common import CommonArgs
 
-    class _ConvertArgs(_CommonArgs, Protocol):
+    class _ConvertArgs(CommonArgs, Protocol):
         """Protocol for parsed arguments passed to the `convert` command."""
 
         from_scheme: str | None

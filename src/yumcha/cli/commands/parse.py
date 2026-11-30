@@ -13,9 +13,9 @@ from ..common import get_input_tokens, load_cli_language
 if TYPE_CHECKING:
     from typing import Protocol
 
-    from ..common import _CommonArgs
+    from ..common import CommonArgs
 
-    class _ParseArgs(_CommonArgs, Protocol):
+    class _ParseArgs(CommonArgs, Protocol):
         """Protocol for parsed arguments passed to the `parse` command."""
 
         scheme_id: str

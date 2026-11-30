@@ -8,19 +8,18 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from src.yumcha.cli.common import load_cli_language
-from src.yumcha.utils.format import format_list
-
 from ...exceptions import CoreError
+from ...utils.format import format_list
 from ...utils.progress_bar import ProgressBar
+from ..common import load_cli_language
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
     from typing import Literal, Protocol
 
-    from ..common import _CommonArgs
+    from ..common import CommonArgs
 
-    class _ExportArgs(_CommonArgs, Protocol):
+    class _ExportArgs(CommonArgs, Protocol):
         """Protocol for parsed CLI arguments accepted by the `export` command."""
 
         export_directory: Path

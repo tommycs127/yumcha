@@ -17,9 +17,9 @@ if TYPE_CHECKING:
         PhonologyRepresentation,
         SchemeRepresentation,
     )
-    from ..common import _CommonArgs
+    from ..common import CommonArgs
 
-    class _TokenizeArgs(_CommonArgs, Protocol):
+    class _TokenizeArgs(CommonArgs, Protocol):
         """Protocol for parsed arguments passed to the `tokenize` command."""
 
         scheme_id: str | None

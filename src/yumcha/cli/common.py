@@ -16,7 +16,7 @@ if TYPE_CHECKING:
     from ..exceptions import CoreError
     from ..language import Language
 
-    class _CommonArgs(Protocol):
+    class CommonArgs(Protocol):
         """Protocol for common parsed arguments."""
 
         language_id: str
@@ -30,7 +30,7 @@ if TYPE_CHECKING:
 
 
 def load_cli_language(
-    args: _CommonArgs,
+    args: CommonArgs,
     *,
     schemes_to_load: Sequence[str] | None = None,
 ) -> Language[PhonologyRepresentation] | None:

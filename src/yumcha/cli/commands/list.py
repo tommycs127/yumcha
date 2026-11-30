@@ -10,9 +10,9 @@ from ..common import load_cli_language
 if TYPE_CHECKING:
     from typing import Protocol
 
-    from ..common import _CommonArgs
+    from ..common import CommonArgs
 
-    class _ListArgs(_CommonArgs, Protocol):
+    class _ListArgs(CommonArgs, Protocol):
         """Protocol for parsed arguments passed to the `list` command."""
 
 

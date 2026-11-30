@@ -40,7 +40,7 @@ def load_language(
     Args:
         language_id: Identifier of the language directory to load.
         directory: Optional root directory or `Traversable` containing language
-            specs. Defaults to `src.yumcha.data`.
+            specs. Defaults to `yumcha.data`.
         schemes_to_load: Sequence of scheme IDs to load. When `None`, loads all
             schemes found in `schemes_folder_name`. When empty, returns a
             `Language` with no schemes attached.
