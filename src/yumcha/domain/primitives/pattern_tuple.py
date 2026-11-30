@@ -9,7 +9,7 @@ from __future__ import annotations
 import unicodedata
 from collections.abc import Sequence
 from types import EllipsisType
-from typing import TYPE_CHECKING, cast, overload, override
+from typing import TYPE_CHECKING, Literal, cast, overload, override
 
 from ...utils.bit import iterate_bits, iterate_bits_with_values
 from .pattern import Pattern
@@ -17,7 +17,7 @@ from .pattern import Pattern
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
     from collections.abc import Set as AbstractSet
-    from typing import Literal, TypeGuard
+    from typing import TypeGuard
 
 type NormForm = Literal["NFC", "NFD", "NFKC", "NFKD"] | None
 """Unicode normalization forms supported by `unicodedata.normalize` or `None` to disable."""
@@ -606,7 +606,10 @@ if TYPE_CHECKING:
         @overload
         def __getitem__(self, index: slice) -> CompletePatternTuple: ...
 
+        @override
         def __getitem__(self, index: int | slice) -> str | CompletePatternTuple: ...
+
+        @override
         def __iter__(self) -> Iterator[str]: ...
 
 
